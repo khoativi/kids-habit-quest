@@ -1,0 +1,28 @@
+{
+  "name": "Bé Chăm Ngoan",
+  "short_name": "Bé Chăm Ngoan",
+  "description": "Ứng dụng giúp bé rèn thói quen tốt mỗi ngày, chụp ảnh bằng chứng và mở rương nhận quà cùng ba mẹ.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#F7FBFF",
+  "theme_color": "#BCE6FF",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "./assets/favicon.png",
+      "sizes": "64x64",
+      "type": "image/png"
+    },
+    {
+      "src": "./assets/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "./assets/logo.webp",
+      "sizes": "512x512",
+      "type": "image/webp",
+      "purpose": "any maskable"
+    }
+  ]
+}
