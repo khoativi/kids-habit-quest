@@ -8,6 +8,7 @@
   <meta name="keywords" content="Bé Chăm Ngoan, thói quen cho bé, bảng thành tích trẻ em, rèn thói quen, giáo dục sớm" />
   <meta name="author" content="Bé Chăm Ngoan" />
   <meta name="theme-color" content="#BCE6FF" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Bé Chăm Ngoan" />
@@ -324,6 +325,42 @@
           </p>
           <div class="w-14 h-14 flex-shrink-0 flex items-center justify-center animate-float">
             <span class="sprite-icon sp-chest w-14 h-14 drop-shadow-sm" aria-hidden="true"></span>
+          </div>
+        </section>
+
+        <!-- PWA Quick Install to Home Screen Banner (Shown only when installable & not yet installed) -->
+        <section
+          id="pwa-install-banner"
+          class="hidden flex items-center justify-between gap-2.5 p-3 rounded-xl bg-light-secondary-container/95 border-2 border-sky-blue/60 shadow-md"
+          aria-label="Lưu ứng dụng ra màn hình chính"
+        >
+          <div class="flex items-center gap-2.5 flex-1 min-w-0">
+            <img src="./assets/icon-192.png" alt="Bé Chăm Ngoan" class="w-11 h-11 rounded-xl border-2 border-white shadow-sm shrink-0" />
+            <div class="flex flex-col min-w-0">
+              <h3 class="font-title text-sm font-extrabold text-light-on-secondary-container leading-tight">
+                Lưu ra màn hình chính
+              </h3>
+              <p class="font-body text-xs font-bold text-light-on-secondary-container/80 leading-snug">
+                Mở nhanh như app, không cần gõ link!
+              </p>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button
+              id="pwa-install-btn"
+              type="button"
+              class="px-3.5 py-2 rounded-full bg-quest-green text-white btn-3d-green font-label text-xs font-extrabold whitespace-nowrap"
+            >
+              Cài ngay
+            </button>
+            <button
+              id="pwa-dismiss-btn"
+              type="button"
+              aria-label="Ẩn gợi ý cài đặt"
+              class="w-8 h-8 bg-transparent flex items-center justify-center opacity-75 hover:opacity-100"
+            >
+              <span class="ui-sprite ui-cross w-5 h-5" aria-hidden="true"></span>
+            </button>
           </div>
         </section>
       </main>
@@ -990,6 +1027,49 @@
           Xóa ngay
         </button>
       </footer>
+    </section>
+  </div>
+
+  <!-- iOS SAFARI ADD TO HOME SCREEN GUIDE MODAL -->
+  <div id="ios-install-modal" class="hidden fixed inset-0 z-[70] bg-black/60 backdrop-blur-sm flex items-center justify-center p-5">
+    <section
+      role="dialog"
+      aria-modal="true"
+      class="animate-pop-in relative w-full max-w-[360px] bg-light-surface rounded-2xl border-2 border-sky-blue px-5 py-6 shadow-2xl text-center"
+    >
+      <button
+        id="close-ios-install-btn"
+        type="button"
+        aria-label="Đóng"
+        class="btn-3d absolute top-3 right-3 w-8 h-8 bg-transparent flex items-center justify-center"
+      >
+        <span class="ui-sprite ui-cross w-6 h-6" aria-hidden="true"></span>
+      </button>
+
+      <img src="./assets/icon-192.png" alt="Bé Chăm Ngoan" class="w-16 h-16 rounded-2xl border-2 border-star-gold shadow-md mx-auto mb-3" />
+      <h3 class="font-headline text-xl text-light-on-surface">Lưu ra màn hình chính</h3>
+      <p class="font-body text-sm text-light-on-surface-variant mt-1 mb-4">
+        Trên iPhone / iPad (Safari), chỉ cần 2 bước siêu nhanh:
+      </p>
+
+      <ol class="text-left flex flex-col gap-2.5 bg-light-surface-container rounded-xl p-3.5 border border-light-outline-variant font-body text-sm font-bold text-light-on-surface">
+        <li class="flex items-start gap-2.5">
+          <span class="w-6 h-6 rounded-full bg-sky-blue text-white font-label text-xs font-extrabold flex items-center justify-center shrink-0">1</span>
+          <span>Bấm biểu tượng <strong>Chia sẻ (Share)</strong> ở thanh dưới cùng của Safari.</span>
+        </li>
+        <li class="flex items-start gap-2.5">
+          <span class="w-6 h-6 rounded-full bg-quest-green text-white font-label text-xs font-extrabold flex items-center justify-center shrink-0">2</span>
+          <span>Cuộn xuống và chọn <strong>"Thêm vào MH chính" (Add to Home Screen)</strong> → bấm <strong>Thêm</strong>.</span>
+        </li>
+      </ol>
+
+      <button
+        id="ios-install-done-btn"
+        type="button"
+        class="mt-4 w-full py-2.5 rounded-full bg-quest-green text-white btn-3d-green font-label text-sm font-extrabold"
+      >
+        Đã hiểu!
+      </button>
     </section>
   </div>
 

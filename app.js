@@ -2037,8 +2037,84 @@ function hideAppLoadingScreen() {
   }, 400);
 }
 
+// ==================== PWA SERVICE WORKER & HOME SCREEN INSTALL ====================
+function initPwaSupport() {
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch((err) => {
+        console.warn('Service Worker registration skipped:', err);
+      });
+    });
+  }
+
+  const banner = $('pwa-install-banner');
+  const installBtn = $('pwa-install-btn');
+  const dismissBtn = $('pwa-dismiss-btn');
+  const iosModal = $('ios-install-modal');
+  if (!banner || !installBtn) return;
+
+  const isStandalone =
+    window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  if (isStandalone || localStorage.getItem('pwa_install_dismissed') === '1') return;
+
+  let deferredPrompt = null;
+  const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+
+  // Android Chrome / Desktop Chrome & Edge native install prompt
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    installBtn.textContent = 'Cài ngay';
+    banner.classList.remove('hidden');
+  });
+
+  // iOS Safari fallback guide
+  if (isIos) {
+    installBtn.textContent = 'Cách lưu';
+    banner.classList.remove('hidden');
+  }
+
+  installBtn.addEventListener('click', async () => {
+    SoundFX.ting();
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      if (outcome === 'accepted') {
+        banner.classList.add('hidden');
+      }
+    } else if (isIos && iosModal) {
+      iosModal.classList.remove('hidden');
+    }
+  });
+
+  if (dismissBtn) {
+    dismissBtn.addEventListener('click', () => {
+      SoundFX.ting();
+      banner.classList.add('hidden');
+      localStorage.setItem('pwa_install_dismissed', '1');
+    });
+  }
+
+  const closeIos = () => iosModal && iosModal.classList.add('hidden');
+  if ($('close-ios-install-btn')) $('close-ios-install-btn').addEventListener('click', closeIos);
+  if ($('ios-install-done-btn')) $('ios-install-done-btn').addEventListener('click', closeIos);
+  if (iosModal) {
+    iosModal.addEventListener('click', (e) => {
+      if (e.target === iosModal) closeIos();
+    });
+  }
+
+  window.addEventListener('appinstalled', () => {
+    banner.classList.add('hidden');
+    SoundFX.success();
+    showToast('Đã lưu Bé Chăm Ngoan ra màn hình chính!');
+  });
+}
+
 (async function initApp() {
   bindEvents();
+  initPwaSupport();
   await HabitDB.init();
   await refreshData();
   await preloadCriticalAssets();
