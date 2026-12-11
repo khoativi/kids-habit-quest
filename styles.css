@@ -1,5 +1,9 @@
 /* ==================== STITCH v2 DESIGN SYSTEM (PROJECT 226950112524037095) ==================== */
 html {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
   -webkit-overflow-scrolling: touch;
   overscroll-behavior-y: none;
   touch-action: pan-y;
@@ -395,6 +399,11 @@ body {
   }
 }
 
+.journey-layout {
+  padding: calc(16px + var(--safe-top))
+    max(16px, var(--safe-right)) max(24px, var(--safe-bottom)) max(16px, var(--safe-left));
+}
+
 .journey-header #trophy-detail-title {
   overflow-wrap: anywhere;
 }
@@ -427,7 +436,11 @@ body {
   position: relative;
   width: min(100%, 700px);
   margin-inline: auto;
-  padding: 10px clamp(10px, 3vw, 24px) max(24px, env(safe-area-inset-bottom));
+  --dashboard-gutter: clamp(10px, 3vw, 24px);
+  padding: calc(10px + var(--safe-top))
+    max(var(--dashboard-gutter), var(--safe-right))
+    max(24px, var(--safe-bottom))
+    max(var(--dashboard-gutter), var(--safe-left));
 }
 
 .kid-masthead {
@@ -980,8 +993,8 @@ body {
   grid-template-columns: 44px minmax(0, 1fr) 44px;
   align-items: center;
   gap: 8px;
-  min-height: 76px;
-  padding: 8px 12px;
+  min-height: calc(76px + var(--safe-top));
+  padding: calc(8px + var(--safe-top)) max(12px, var(--safe-right)) 8px max(12px, var(--safe-left));
 }
 
 .parent-header h1 {
@@ -995,7 +1008,7 @@ body {
 }
 
 .parent-navigation {
-  padding-inline: 12px;
+  padding-inline: max(12px, var(--safe-left)) max(12px, var(--safe-right));
 }
 
 .parent-navigation [role='tablist'] {
@@ -1048,7 +1061,7 @@ body {
 }
 
 .parent-content {
-  padding: 14px 12px 24px;
+  padding: 14px max(12px, var(--safe-right)) max(24px, var(--safe-bottom)) max(12px, var(--safe-left));
 }
 
 @media (min-width: 700px) {
@@ -1098,7 +1111,8 @@ body {
   gap: 12px;
   width: min(100%, 520px);
   min-height: 100%;
-  padding: 12px 14px max(16px, env(safe-area-inset-bottom));
+  padding: calc(12px + var(--safe-top))
+    max(14px, var(--safe-right)) max(16px, var(--safe-bottom)) max(14px, var(--safe-left));
   margin-inline: auto;
 }
 

@@ -1,6 +1,6 @@
 importScripts('./startup-assets.js');
 
-const CACHE_NAME = 'be-cham-ngoan-v14';
+const CACHE_NAME = 'be-cham-ngoan-v15';
 
 const APP_SHELL_ASSETS = [
   './',

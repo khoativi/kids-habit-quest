@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Bé Chăm Ngoan — Rèn Thói Quen Tốt &amp; Mở Rương Kho Báu</title>
   <meta name="description" content="Ứng dụng giúp bé xây dựng thói quen tốt mỗi ngày qua chụp ảnh bằng chứng, tích lũy chuỗi ngày và mở rương nhận quà cùng ba mẹ." />
   <meta name="keywords" content="Bé Chăm Ngoan, thói quen cho bé, bảng thành tích trẻ em, rèn thói quen, giáo dục sớm" />
@@ -10,7 +10,7 @@
   <meta name="theme-color" content="#08A8EE" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Bé Chăm Ngoan" />
 
   <style>
@@ -19,7 +19,11 @@
     #app-root[hidden], #app-loading-screen [hidden] { display: none !important; }
     #app-loading-screen {
       position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center;
-      padding: 20px; color: #102f59; background: #08a8ee;
+      padding: max(20px, env(safe-area-inset-top, 0px))
+        max(20px, env(safe-area-inset-right, 0px))
+        max(20px, env(safe-area-inset-bottom, 0px))
+        max(20px, env(safe-area-inset-left, 0px));
+      color: #102f59; background: #08a8ee;
       font-family: 'Nunito', system-ui, sans-serif; text-align: center;
     }
     .splash-content {
@@ -500,7 +504,7 @@
   <div id="trophy-detail-modal" class="hidden fixed inset-0 z-50 flex justify-center overflow-y-auto scroll-smooth-container bg-light-background">
     <div class="kid-landscape" aria-hidden="true"></div>
     <div class="relative z-10 w-full max-w-[580px] min-h-full flex flex-col justify-between">
-      <div class="relative z-10 flex flex-col gap-4 px-page-margin py-gutter-lg pb-6">
+      <div class="journey-layout relative z-10 flex flex-col gap-4">
         <!-- Contextual Task Flow Header (Transparent Back Button) -->
         <header class="journey-header flex items-start justify-between gap-2">
           <button
