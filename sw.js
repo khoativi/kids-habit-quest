@@ -1,4 +1,4 @@
-const CACHE_NAME = 'be-cham-ngoan-v12';
+const CACHE_NAME = 'be-cham-ngoan-v13';
 
 const APP_SHELL_ASSETS = [
   './',
