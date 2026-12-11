@@ -1,0 +1,10 @@
+{
+  "name": "be-cham-ngoan",
+  "private": true,
+  "scripts": {
+    "build": "tailwindcss --config tailwind.config.cjs --output utilities.css --minify"
+  },
+  "devDependencies": {
+    "tailwindcss": "3.4.19"
+  }
+}

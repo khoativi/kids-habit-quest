@@ -7,17 +7,90 @@
   <meta name="description" content="Ứng dụng giúp bé xây dựng thói quen tốt mỗi ngày qua chụp ảnh bằng chứng, tích lũy chuỗi ngày và mở rương nhận quà cùng ba mẹ." />
   <meta name="keywords" content="Bé Chăm Ngoan, thói quen cho bé, bảng thành tích trẻ em, rèn thói quen, giáo dục sớm" />
   <meta name="author" content="Bé Chăm Ngoan" />
-  <meta name="theme-color" content="#BCE6FF" />
+  <meta name="theme-color" content="#08A8EE" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Bé Chăm Ngoan" />
+
+  <style>
+    html, body { margin: 0; background: #08a8ee; }
+    #app-root { display: flex; justify-content: center; width: 100%; min-height: 100vh; }
+    #app-root[hidden], #app-loading-screen [hidden] { display: none !important; }
+    #app-loading-screen {
+      position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center;
+      padding: 20px; color: #102f59; background: #08a8ee;
+      font-family: 'Nunito', system-ui, sans-serif; text-align: center;
+    }
+    .splash-content {
+      display: grid; justify-items: center; gap: 12px;
+      width: min(100%, 340px);
+    }
+    .splash-logo { width: 120px; height: 120px; border-radius: 26px; }
+    #splash-title {
+      margin: 0; color: #fffdf2; font: 800 2rem/1.15 'Baloo 2', system-ui, sans-serif;
+      paint-order: stroke fill; -webkit-text-stroke: 4px #123d80;
+      text-shadow: 0 3px #123d80;
+    }
+    #splash-spinner {
+      width: 25px; height: 25px; border: 3px solid #d5f4ff;
+      border-top-color: #18447a; border-radius: 50%;
+      animation: splash-spin .85s linear infinite;
+    }
+    #splash-message, #splash-retry {
+      margin: 0; padding: 7px 14px; border: 0; border-radius: 999px;
+      background: #fff4d4; color: #153252; font-size: .94rem; font-weight: 800;
+    }
+    #splash-retry { min-height: 44px; cursor: pointer; }
+    @keyframes splash-spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { #splash-spinner { animation: none; } }
+  </style>
+  <script>
+    let startupFailure = false;
+    const slowStartup = setTimeout(() => {
+      const message = document.getElementById('splash-message');
+      if (!message || startupFailure) return;
+      message.textContent = 'Đang tải lâu hơn dự kiến…';
+      document.getElementById('splash-retry').hidden = false;
+    }, 12000);
+    function showStartupFailure() {
+      startupFailure = true;
+      const message = document.getElementById('splash-message');
+      if (!message) return;
+      message.textContent = 'Chưa tải được ứng dụng. Bé thử lại nhé.';
+      document.getElementById('splash-spinner').hidden = true;
+      document.getElementById('splash-retry').hidden = false;
+    }
+    window.addEventListener('error', (event) => {
+      if (event.target?.hasAttribute?.('data-startup-resource')) showStartupFailure();
+    }, true);
+    document.addEventListener('DOMContentLoaded', () => {
+      if (startupFailure) showStartupFailure();
+    });
+  </script>
 
   <!-- Favicon, App Logo & Web App Manifest -->
   <link rel="icon" href="./assets/favicon.ico" sizes="any" />
   <link rel="icon" type="image/png" sizes="64x64" href="./assets/favicon.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png" />
   <link rel="manifest" href="./manifest.json" />
+  <link rel="preload" as="image" href="./assets/icon-192.png" />
+  <link rel="apple-touch-startup-image" href="./assets/splash/640x1136.png" media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" />
+  <link rel="apple-touch-startup-image" href="./assets/splash/750x1334.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" />
+  <link rel="apple-touch-startup-image" href="./assets/splash/1242x2208.png" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+  <link rel="apple-touch-startup-image" href="./assets/splash/1125x2436.png" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+  <link rel="apple-touch-startup-image" href="./assets/splash/828x1792.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" />
+  <link rel="apple-touch-startup-image" href="./assets/splash/1242x2688.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+  <link rel="apple-touch-startup-image" href="./assets/splash/1170x2532.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+  <link rel="apple-touch-startup-image" href="./assets/splash/1179x2556.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+  <link rel="apple-touch-startup-image" href="./assets/splash/1206x2622.png" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+  <link rel="apple-touch-startup-image" href="./assets/splash/1284x2778.png" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+  <link rel="apple-touch-startup-image" href="./assets/splash/1290x2796.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+  <link rel="apple-touch-startup-image" href="./assets/splash/1320x2868.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+  <link rel="apple-touch-startup-image" href="./assets/splash/1536x2048.png" media="(device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" />
+  <link rel="apple-touch-startup-image" href="./assets/splash/1640x2360.png" media="(device-width: 820px) and (device-height: 1180px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" />
+  <link rel="apple-touch-startup-image" href="./assets/splash/1668x2388.png" media="(device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" />
+  <link rel="apple-touch-startup-image" href="./assets/splash/2048x2732.png" media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" />
 
   <!-- Open Graph / Facebook / Zalo -->
   <meta property="og:type" content="website" />
@@ -38,140 +111,29 @@
   <meta name="twitter:description" content="Cùng bé xây dựng thói quen tốt mỗi ngày, tích lũy chuỗi sao và mở rương kho báu nhận quà!" />
   <meta name="twitter:image" content="https://khoativi.github.io/kids-habit-quest/assets/og-image.jpg" />
 
-  <!-- Google Fonts: Baloo 2, Nunito, JetBrains Mono & Material Symbols Outlined (Stitch Exact) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@600;700;800&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet" />
-
-  <!-- Tailwind CSS CDN + Exact Stitch Design System Config -->
-  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            'quest-orange': '#FF8559',
-            'sky-blue': '#52A9FF',
-            'quest-green': '#46C96E',
-            'quest-green-shadow': '#2CA351',
-            'treasure-purple': '#A97FF5',
-            'treasure-purple-dark': '#7F56D9',
-            'star-gold': '#FFC847',
-            'parchment-cream': '#FFFDF9',
-            'parchment-warm': '#FFF4D6',
-            'wood-brown': '#8C5E4A',
-            'light-primary': '#FF7A52',
-            'light-on-primary': '#FFFFFF',
-            'light-primary-container': '#FF8559',
-            'light-on-primary-container': '#3D2E2A',
-            'light-secondary': '#4799EB',
-            'light-on-secondary': '#FFFFFF',
-            'light-secondary-container': '#E3F2FF',
-            'light-on-secondary-container': '#234B7A',
-            'light-tertiary': '#2CA351',
-            'light-on-tertiary': '#FFFFFF',
-            'light-tertiary-container': '#46C96E',
-            'light-on-tertiary-container': '#2F3B32',
-            'light-error': '#F26666',
-            'light-on-error': '#FFFFFF',
-            'light-error-container': '#FFE3E3',
-            'light-on-error-container': '#9E2A2B',
-            'light-background': '#F7FBFF',
-            'light-on-background': '#3D2E2A',
-            'light-surface': '#FFFFFF',
-            'light-surface-dim': '#E5EEF7',
-            'light-surface-bright': '#FFFFFF',
-            'light-surface-container-lowest': '#FFFFFF',
-            'light-surface-container-low': '#F9FCFF',
-            'light-surface-container': '#F2F7FC',
-            'light-surface-container-high': '#E5EEF7',
-            'light-surface-container-highest': '#DAE6F2',
-            'light-on-surface': '#3D2E2A',
-            'light-surface-variant': '#FFEAE2',
-            'light-on-surface-variant': '#6E5A54',
-            'light-outline': '#A38F88',
-            'light-outline-variant': '#E8DDD4',
-            'dark-surface': '#2C2636',
-          },
-          borderRadius: {
-            sm: '8px',
-            DEFAULT: '12px',
-            md: '16px',
-            lg: '20px',
-            xl: '24px',
-            full: '9999px',
-          },
-          spacing: {
-            'gutter-xs': '4px',
-            'gutter-sm': '8px',
-            'gutter-md': '12px',
-            'gutter-lg': '16px',
-            'gutter-xl': '24px',
-            section: '20px',
-            'page-margin': '16px',
-          },
-          fontFamily: {
-            display: ['"Baloo 2"', 'sans-serif'],
-            headline: ['"Baloo 2"', 'sans-serif'],
-            title: ['"Nunito"', 'sans-serif'],
-            body: ['"Nunito"', 'sans-serif'],
-            label: ['"Nunito"', 'sans-serif'],
-            mono: ['"JetBrains Mono"', 'monospace'],
-          },
-          fontSize: {
-            'display-lg': ['36px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '800' }],
-            'display-lg-mobile': ['30px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '800' }],
-            'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '800' }],
-            'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
-            'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '800' }],
-            'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
-            'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
-            'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '800' }],
-            'label-md': ['13px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '700' }],
-            'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '700' }],
-            'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '700' }],
-          },
-          transitionDuration: {
-            'state-change': '120ms',
-            'surface-enter': '240ms',
-          },
-        },
-      },
-    };
-  </script>
-
-  <!-- Canvas Confetti CDN -->
-  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
-  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./assets/vendor/fonts.css" media="print" onload="this.media='all'" data-startup-resource />
+  <link rel="stylesheet" href="./utilities.css" media="print" onload="this.media='all'" data-startup-resource />
+  <link rel="stylesheet" href="./styles.css" media="print" onload="this.media='all'" data-startup-resource />
+  <script defer src="./assets/vendor/confetti.js" data-startup-resource></script>
+  <script defer src="./startup-assets.js" data-startup-resource></script>
+  <script defer src="./db.js" data-startup-resource></script>
+  <script defer src="./audio.js" data-startup-resource></script>
+  <script defer src="./app.js" data-startup-resource></script>
 </head>
 <body class="bg-light-background text-light-on-background font-body antialiased min-h-screen flex justify-center">
 
-  <!-- Full-Screen Initial Loading Overlay (Inline critical styles so zero FOUC) -->
-  <div
-    id="app-loading-screen"
-    style="position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:linear-gradient(180deg,#BCE6FF 0%,#E6F6FF 52%,#E5F8EE 100%);transition:opacity 360ms ease,visibility 360ms ease;"
-    aria-live="polite"
-    aria-label="Đang tải ứng dụng"
-  >
-    <div style="width:104px;height:104px;border-radius:26px;overflow:hidden;border:4px solid #FFFFFF;box-shadow:0 12px 28px rgba(59,130,214,0.2);background:#E3F2FF;animation:loaderBounce 1.4s ease-in-out infinite;">
-      <img src="./assets/icon-192.png" alt="Bé Chăm Ngoan" style="width:100%;height:100%;object-fit:cover;object-position:top;" />
+  <div id="app-loading-screen" aria-labelledby="splash-title">
+    <div class="splash-content">
+      <img class="splash-logo" src="./assets/icon-192.png" width="120" height="120" alt="" fetchpriority="high" />
+      <p id="splash-title">Bé Chăm Ngoan</p>
+      <span id="splash-spinner" aria-hidden="true"></span>
+      <p id="splash-message" role="status">Đang chuẩn bị hành trình…</p>
+      <button id="splash-retry" type="button" hidden onclick="location.reload()">Thử lại</button>
+      <noscript>Cần bật JavaScript để mở Bé Chăm Ngoan.</noscript>
     </div>
-    <div style="text-align:center;">
-      <div style="font-family:'Baloo 2',system-ui,sans-serif;font-size:30px;font-weight:800;color:#FFFFFF;-webkit-text-stroke:5px #3B82D6;paint-order:stroke fill;text-shadow:0 4px 0 #2661AD;line-height:1.2;">
-        Bé Chăm Ngoan
-      </div>
-      <div style="margin-top:10px;display:inline-flex;align-items:center;gap:10px;padding:6px 16px;border-radius:9999px;background:rgba(255,255,255,0.92);border:2px solid #FFC847;box-shadow:0 4px 12px rgba(59,130,214,0.1);">
-        <span style="width:18px;height:18px;border:3px solid #E8DDD4;border-top-color:#FF8559;border-radius:50%;display:inline-block;animation:loaderSpin 0.8s linear infinite;"></span>
-        <span style="font-family:'Nunito',system-ui,sans-serif;font-size:14px;font-weight:800;color:#6E5A54;">Đang chuẩn bị hành trình...</span>
-      </div>
-    </div>
-    <style>
-      @keyframes loaderSpin { to { transform: rotate(360deg); } }
-      @keyframes loaderBounce { 0%, 100% { transform: translate3d(0,0,0); } 50% { transform: translate3d(0,-8px,0); } }
-    </style>
   </div>
 
+  <div id="app-root" hidden inert>
   <!-- Hidden Camera/File Input Fallback -->
   <input id="camera-input" type="file" accept="image/*" capture="user" class="hidden" />
 
@@ -746,9 +708,6 @@
     class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 z-[80] px-gutter-lg py-gutter-sm rounded-full bg-treasure-purple-dark text-light-on-primary border-2 border-star-gold shadow-xl font-label text-label-md whitespace-nowrap"
   ></div>
 
-  <!-- App Scripts -->
-  <script src="./db.js"></script>
-  <script src="./audio.js"></script>
-  <script src="./app.js"></script>
+  </div>
 </body>
 </html>

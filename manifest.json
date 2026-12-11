@@ -7,8 +7,8 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#F7FBFF",
-  "theme_color": "#BCE6FF",
+  "background_color": "#08A8EE",
+  "theme_color": "#08A8EE",
   "lang": "vi",
   "categories": ["education", "kids", "lifestyle"],
   "icons": [

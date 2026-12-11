@@ -1,23 +1,21 @@
-const CACHE_NAME = 'be-cham-ngoan-v13';
+importScripts('./startup-assets.js');
+
+const CACHE_NAME = 'be-cham-ngoan-v14';
 
 const APP_SHELL_ASSETS = [
   './',
   './index.html',
   './styles.css',
+  './utilities.css',
   './app.js',
   './db.js',
   './audio.js',
+  './startup-assets.js',
   './manifest.json',
-  './assets/adventure-landscape.webp',
-  './assets/adventure-mascot.webp',
-  './assets/adventure-plank.webp',
-  './assets/adventure-chest.webp',
-  './assets/adventure-sprite.webp',
-  './assets/adventure-card.webp',
-  './assets/adventure-button-green.webp',
-  './assets/adventure-button-gold.webp',
-  './assets/adventure-button-purple.webp',
-  './assets/icon-192.png',
+  './assets/vendor/confetti.js',
+  './assets/vendor/fonts.css',
+  ...STARTUP_IMAGES,
+  ...STARTUP_FONTS,
   './assets/icon-512.png',
   './assets/favicon.png',
   './assets/favicon.ico',
@@ -69,7 +67,12 @@ self.addEventListener('fetch', (event) => {
           }
           return response;
         })
-        .catch(() => caches.match(request).then((cached) => cached || caches.match('./index.html')))
+        .catch(async () => {
+          const cached = await caches.match(request);
+          if (cached) return cached;
+          if (request.mode === 'navigate') return (await caches.match('./index.html')) || Response.error();
+          return Response.error();
+        })
     );
     return;
   }

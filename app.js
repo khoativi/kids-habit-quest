@@ -1638,41 +1638,33 @@ function bindEvents() {
 }
 
 // ==================== INITIAL FULLSCREEN LOADING & BOOTSTRAP ====================
-function preloadCriticalAssets() {
-  const urls = [
-    './assets/adventure-landscape.webp',
-    './assets/adventure-mascot.webp',
-    './assets/adventure-plank.webp',
-    './assets/adventure-sprite.webp',
-  ];
-  const loaders = urls.map(
-    (src) =>
-      new Promise((resolve) => {
-        const img = new Image();
-        img.onload = () => resolve();
-        img.onerror = () => resolve();
-        img.src = src;
-      })
-  );
-  const fontsReady = document.fonts && document.fonts.ready ? document.fonts.ready.catch(() => {}) : Promise.resolve();
-  const windowLoad =
-    document.readyState === 'complete'
-      ? Promise.resolve()
-      : new Promise((resolve) => window.addEventListener('load', resolve, { once: true }));
-  const maxTimeout = new Promise((resolve) => setTimeout(resolve, 3500));
+async function loadStartupAssets() {
+  const windowLoad = document.readyState === 'complete'
+    ? Promise.resolve()
+    : new Promise((resolve) => window.addEventListener('load', resolve, { once: true }));
 
-  return Promise.race([Promise.all([...loaders, fontsReady, windowLoad]), maxTimeout]);
-}
+  const images = STARTUP_IMAGES.map(async (src) => {
+    const image = new Image();
+    image.src = src;
+    await image.decode();
+  });
 
-function hideAppLoadingScreen() {
-  const loader = $('app-loading-screen');
-  if (!loader) return;
-  loader.style.opacity = '0';
-  loader.style.visibility = 'hidden';
-  loader.style.pointerEvents = 'none';
-  setTimeout(() => {
-    if (loader && loader.parentNode) loader.remove();
-  }, 400);
+  await Promise.all([windowLoad, ...images]);
+  const styles = [...document.querySelectorAll('link[data-startup-resource]')];
+  if (startupFailure || styles.some((link) => !link.sheet || link.media !== 'all')) {
+    throw new Error('Startup style sheets or scripts failed to load');
+  }
+
+  const sample = 'Bé Chăm Ngoan · nhiệm vụ và phần thưởng';
+  const fonts = document.fonts
+    ? [
+        ...[700, 800].map((weight) => document.fonts.load(`${weight} 16px "Baloo 2"`, sample)),
+        ...[600, 700, 800].map((weight) => document.fonts.load(`${weight} 16px Nunito`, sample)),
+        document.fonts.load('700 16px "JetBrains Mono"', '0123456789'),
+      ]
+    : [];
+
+  await Promise.all(fonts);
 }
 
 // ==================== PWA SERVICE WORKER ====================
@@ -1692,10 +1684,25 @@ function initPwaSupport() {
 }
 
 (async function initApp() {
-  bindEvents();
-  initPwaSupport();
-  await HabitDB.init();
-  await refreshData();
-  await preloadCriticalAssets();
-  requestAnimationFrame(() => hideAppLoadingScreen());
+  try {
+    if (typeof HabitDB === 'undefined' || typeof SoundFX === 'undefined' || typeof window.confetti !== 'function') {
+      throw new Error('Startup scripts failed to load');
+    }
+    bindEvents();
+    initPwaSupport();
+    await Promise.all([
+      loadStartupAssets(),
+      HabitDB.init().then(() => refreshData()),
+    ]);
+
+    const root = $('app-root');
+    root.hidden = false;
+    root.inert = false;
+    $('app-loading-screen').remove();
+  } catch (error) {
+    console.error('Không thể mở Bé Chăm Ngoan:', error);
+    showStartupFailure();
+  } finally {
+    clearTimeout(slowStartup);
+  }
 })();

@@ -24,6 +24,11 @@
 
 ---
 
+## Cập nhật CSS
+
+Chạy `npm ci` rồi `npm run build` sau khi sửa lớp Tailwind trong HTML hoặc JavaScript.
+File `utilities.css` được phục vụ trực tiếp để PWA tải được giao diện khi ngoại tuyến.
+
 ## Cấu trúc thư mục
 
 ```text
