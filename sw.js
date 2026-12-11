@@ -1,4 +1,4 @@
-const CACHE_NAME = 'be-cham-ngoan-v1';
+const CACHE_NAME = 'be-cham-ngoan-v12';
 
 const APP_SHELL_ASSETS = [
   './',
@@ -8,14 +8,19 @@ const APP_SHELL_ASSETS = [
   './db.js',
   './audio.js',
   './manifest.json',
-  './assets/bg-sky.webp',
-  './assets/kid.webp',
-  './assets/parent.webp',
-  './assets/icons-sprite.webp',
-  './assets/ui-sprite.webp',
+  './assets/adventure-landscape.webp',
+  './assets/adventure-mascot.webp',
+  './assets/adventure-plank.webp',
+  './assets/adventure-chest.webp',
+  './assets/adventure-sprite.webp',
+  './assets/adventure-card.webp',
+  './assets/adventure-button-green.webp',
+  './assets/adventure-button-gold.webp',
+  './assets/adventure-button-purple.webp',
   './assets/icon-192.png',
   './assets/icon-512.png',
   './assets/favicon.png',
+  './assets/favicon.ico',
   './assets/apple-touch-icon.png',
 ];
 

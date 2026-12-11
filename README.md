@@ -30,11 +30,9 @@
 .
 ├── .github/workflows/deploy.yml   # Tự động deploy GitHub Pages khi push nhánh main
 ├── assets/
-│   ├── bg-sky.webp                # Ảnh nền bầu trời & thảo nguyên cổ tích
-│   ├── kid.webp                   # Ảnh đại diện Bé siêu nhân
-│   ├── parent.webp                # Ảnh đại diện Ba Mẹ
-│   ├── icons-sprite.webp          # Bộ 16 icon nhiệm vụ & phần thưởng (4×4)
-│   ├── ui-sprite.webp             # Bộ 16 icon thao tác UI (4×4)
+│   ├── adventure-landscape.webp   # Cảnh nền phiêu lưu
+│   ├── adventure-mascot.webp      # Bé siêu nhân
+│   ├── adventure-sprite.webp      # Icon, số chặng, huy hiệu, tab và dải đích đến
 │   ├── favicon.ico / favicon.png  # Favicon trình duyệt
 │   ├── apple-touch-icon.png       # Icon màn hình chính iOS
 │   ├── logo.webp                  # Logo ứng dụng (512×512)

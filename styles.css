@@ -237,57 +237,62 @@ body {
   contain: layout style;
 }
 
-/* Fallback 3D Sprite Sheet for Extra Habit Icons */
-.sprite-icon {
-  display: inline-block;
-  background-image: url('./assets/icons-sprite.webp');
-  background-size: 400% 400%;
-  background-repeat: no-repeat;
-  vertical-align: middle;
-  flex-shrink: 0;
+/* Adventure artwork atlas. Square cells occupy four columns and eleven rows.
+   Row 10 spans the full width for the destination ribbon. */
+:root {
+  --adventure-atlas: url('./assets/adventure-sprite.webp');
 }
-.sp-toothbrush { background-position: 0% 0%; }
-.sp-books      { background-position: 33.333% 0%; }
-.sp-teddy      { background-position: 66.666% 0%; }
-.sp-bed        { background-position: 100% 0%; }
-.sp-rice       { background-position: 0% 33.333%; }
-.sp-shoe       { background-position: 33.333% 33.333%; }
-.sp-shower     { background-position: 66.666% 33.333%; }
-.sp-piano      { background-position: 100% 33.333%; }
-.sp-broccoli   { background-position: 0% 66.666%; }
-.sp-backpack   { background-position: 33.333% 66.666%; }
-.sp-chest      { background-position: 66.666% 66.666%; }
-.sp-flame      { background-position: 100% 66.666%; }
-.sp-star       { background-position: 0% 100%; }
-.sp-lock       { background-position: 33.333% 100%; }
-.sp-trophy     { background-position: 66.666% 100%; }
-.sp-crown      { background-position: 100% 100%; }
 
-/* UI Action Sprites (4x4 Transparent PNG) */
+.sprite-icon,
+.ui-sprite,
+.home-card-status::before,
+.status-ribbon::before,
+.journey-stage-icon::before,
+.parent-navigation [role='tab']::before {
+  background-image: var(--adventure-atlas);
+  background-size: 400% 1100%;
+  background-repeat: no-repeat;
+}
+
+.sprite-icon,
 .ui-sprite {
   display: inline-block;
-  background-image: url('./assets/ui-sprite.webp');
-  background-size: 400% 400%;
-  background-repeat: no-repeat;
   vertical-align: middle;
   flex-shrink: 0;
 }
-.ui-camera    { background-position: 0% 0%; }
-.ui-rocket    { background-position: 33.333% 0%; }
-.ui-hourglass { background-position: 66.666% 0%; }
-.ui-party     { background-position: 100% 0%; }
-.ui-home      { background-position: 0% 33.333%; }
-.ui-settings  { background-position: 33.333% 33.333%; }
-.ui-parent    { background-position: 66.666% 33.333%; }
-.ui-gallery   { background-position: 100% 33.333%; }
-.ui-check     { background-position: 0% 66.666%; }
-.ui-cross     { background-position: 33.333% 66.666%; }
-.ui-clock     { background-position: 66.666% 66.666%; }
-.ui-save      { background-position: 100% 66.666%; }
-.ui-broom     { background-position: 0% 100%; }
-.ui-back      { background-position: 33.333% 100%; }
-.ui-flip      { background-position: 66.666% 100%; }
-.ui-zoom      { background-position: 100% 100%; }
+
+.sp-toothbrush    { background-position: 0.0000% 0%; }
+.sp-books         { background-position: 33.3333% 0%; }
+.sp-teddy         { background-position: 66.6667% 0%; }
+.sp-bed           { background-position: 100.0000% 0%; }
+.sp-rice          { background-position: 0.0000% 10%; }
+.sp-shoe          { background-position: 33.3333% 10%; }
+.sp-shower        { background-position: 66.6667% 10%; }
+.sp-piano         { background-position: 100.0000% 10%; }
+.sp-broccoli      { background-position: 0.0000% 20%; }
+.sp-backpack      { background-position: 33.3333% 20%; }
+.sp-chest         { background-position: 66.6667% 20%; }
+.sp-flame         { background-position: 100.0000% 20%; }
+.sp-star          { background-position: 0.0000% 30%; }
+.sp-lock          { background-position: 33.3333% 30%; }
+.sp-trophy        { background-position: 66.6667% 30%; }
+.sp-crown         { background-position: 100.0000% 30%; }
+.ui-camera        { background-position: 0.0000% 40%; }
+.ui-rocket        { background-position: 33.3333% 40%; }
+.ui-hourglass     { background-position: 66.6667% 40%; }
+.ui-party         { background-position: 100.0000% 40%; }
+.ui-home          { background-position: 0.0000% 50%; }
+.ui-settings      { background-position: 33.3333% 50%; }
+.ui-parent        { background-position: 66.6667% 50%; }
+.ui-gallery       { background-position: 100.0000% 50%; }
+.ui-check         { background-position: 0.0000% 60%; }
+.ui-cross         { background-position: 33.3333% 60%; }
+.ui-clock         { background-position: 66.6667% 60%; }
+.ui-save          { background-position: 100.0000% 60%; }
+.ui-broom         { background-position: 0.0000% 70%; }
+.ui-back          { background-position: 33.3333% 70%; }
+.ui-flip          { background-position: 66.6667% 70%; }
+.ui-zoom          { background-position: 100.0000% 70%; }
 
 @media (prefers-reduced-motion: reduce) {
   .animate-float, .animate-twinkle, .sunburst-rays { animation: none; }
@@ -295,3 +300,1185 @@ body {
 
 ::-webkit-scrollbar { width: 5px; height: 5px; }
 ::-webkit-scrollbar-thumb { background: #D7E5F5; border-radius: 9999px; }
+
+/* Full painted surfaces share one stretchable card and three button colors. */
+:root {
+  --adventure-card: url('./assets/adventure-card.webp');
+  --adventure-green: url('./assets/adventure-button-green.webp');
+  --adventure-gold: url('./assets/adventure-button-gold.webp');
+  --adventure-purple: url('./assets/adventure-button-purple.webp');
+}
+
+:is(#gate-cancel-btn, #gate-submit-btn, #delete-cancel-btn, #delete-confirm-btn,
+    #cleanup-old-photos-btn, #cleanup-approved-photos-btn) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+:is(#live-camera-modal #camera-habit-title, #treasure-habit-name, #treasure-banner-desc) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+:is(#kid-view, #parent-view, #live-camera-modal, #photo-preview-modal, #treasure-modal,
+    #trophy-detail-modal, #parent-gate-modal, #habit-form-modal, #delete-confirm-modal) button:focus-visible {
+  outline: 3px solid #372072;
+  outline-offset: 2px;
+}
+
+.journey-stage-icon,
+.home-card-status,
+.status-ribbon {
+  position: relative;
+  isolation: isolate;
+}
+
+.journey-stage-icon::before,
+.home-card-status::before,
+.status-ribbon::before,
+.parent-navigation [role='tab']::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.journey-stage-icon::before {
+  background-position: 100% 80%;
+}
+
+.journey-number {
+  color: #69390f;
+  font: 800 1.18rem/1 'Baloo 2', 'Nunito', sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.journey-destination {
+  display: grid;
+  justify-items: center;
+}
+
+.journey-destination-title {
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: min(88%, 246px);
+  min-height: 52px;
+  margin-bottom: -10px;
+  padding: 7px 27px;
+  background: var(--adventure-atlas) 0 90% / 100% 1100% no-repeat;
+  color: #fff8df;
+  font: 800 clamp(1rem, 4.25vw, 1.26rem)/1.12 'Baloo 2', 'Nunito', sans-serif;
+  text-align: center;
+  text-shadow: 0 1px 2px #461967;
+}
+
+.journey-destination .journey-reward {
+  width: 100%;
+}
+
+.journey-review-actions button {
+  white-space: normal;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(#kid-view, #parent-view, #trophy-detail-modal, #treasure-modal, #live-camera-modal,
+      #photo-preview-modal) *,
+  :is(#kid-view, #parent-view, #trophy-detail-modal, #treasure-modal, #live-camera-modal,
+      #photo-preview-modal) *::after {
+    animation-duration: 1ms;
+    animation-iteration-count: 1;
+    transition-duration: 1ms;
+  }
+}
+
+.journey-header #trophy-detail-title {
+  overflow-wrap: anywhere;
+}
+
+.journey-panel {
+  overflow-wrap: anywhere;
+}
+
+.journey-panel img {
+  max-width: 100%;
+}
+
+/* Adventure dashboard */
+#kid-view {
+  --adventure-ink: #182d62;
+  --adventure-wood: url('./assets/adventure-plank.webp');
+  max-width: none;
+  color: var(--adventure-ink);
+  background: #91d446;
+}
+
+.kid-landscape {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: #91d446 url('./assets/adventure-landscape.webp') center center / cover no-repeat;
+}
+
+.kid-dashboard {
+  position: relative;
+  width: min(100%, 700px);
+  margin-inline: auto;
+  padding: 10px clamp(10px, 3vw, 24px) max(24px, env(safe-area-inset-bottom));
+}
+
+.kid-masthead {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 43fr) minmax(0, 57fr);
+  min-height: clamp(148px, 45vw, 264px);
+  align-items: center;
+  padding-bottom: 6px;
+}
+
+.kid-mascot {
+  position: relative;
+  align-self: end;
+}
+
+.kid-mascot img {
+  display: block;
+  width: 116%;
+  max-width: none;
+  height: clamp(142px, 41vw, 250px);
+  object-fit: contain;
+  object-position: left bottom;
+  margin-left: -6%;
+  filter: drop-shadow(0 6px 3px #23553b4d);
+}
+
+.kid-level {
+  position: absolute;
+  bottom: 2%;
+  left: 5%;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px 3px 5px;
+  border: 2px solid #fff6c5;
+  border-radius: 999px;
+  background: linear-gradient(#b45cff, #7527cd);
+  box-shadow: 0 3px 0 #521a91;
+  color: #fff;
+  font: 800 clamp(.9rem, 3vw, 1.25rem)/1 'Baloo 2', sans-serif;
+  white-space: nowrap;
+}
+
+.kid-level .sprite-icon {
+  width: 23px;
+  height: 23px;
+}
+
+.kid-masthead-copy {
+  display: grid;
+  gap: 10px;
+  z-index: 1;
+  padding: 34px 0 6px;
+}
+
+#kid-header-title {
+  justify-self: center;
+  color: #fffdf1;
+  font: 800 clamp(1.5rem, 7.2vw, 3.55rem)/.99 'Baloo 2', 'Nunito', sans-serif;
+  text-align: center;
+  text-wrap: balance;
+  paint-order: stroke fill;
+  -webkit-text-stroke: clamp(4px, 1.25vw, 9px) #13489d;
+  filter: drop-shadow(0 2px 0 #ffaa32) drop-shadow(0 3px 0 #ac4b17);
+}
+
+.kid-counters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+}
+
+.kid-counters > span,
+.counter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 6px;
+  border: 2px solid #fff9e6;
+  border-radius: 999px;
+  background: linear-gradient(#fffdf1, #ffedc4);
+  box-shadow: 0 3px 0 #dba068, 0 5px 9px #49301836;
+  color: #81380e;
+  font-size: clamp(.75rem, 2.75vw, .98rem);
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.kid-counters .sprite-icon {
+  width: 16px;
+  height: 16px;
+}
+
+#top-settings-gear-btn.kid-settings {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  cursor: pointer;
+}
+
+.kid-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+  padding: 7px;
+  margin: 0 0 14px;
+  border: 0;
+  border-radius: 22px;
+  background: var(--adventure-wood) center / 100% 100% no-repeat;
+  box-shadow: none;
+}
+
+.kid-tabs button {
+  gap: 5px;
+  padding-inline: 3px;
+  font-weight: 900;
+}
+
+.kid-tabs button .font-label {
+  font-size: clamp(.9rem, 3.5vw, 1.2rem);
+  white-space: normal;
+}
+
+#kid-home-tab {
+  gap: 12px;
+}
+
+.home-sign {
+  display: flex;
+  min-height: clamp(52px, 13vw, 72px);
+  justify-self: center;
+  align-self: center;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(3px, 1vw, 10px);
+  width: min(100%, 420px);
+  padding: 7px 14px;
+  border-radius: 18px;
+  background: var(--adventure-wood) center / 100% 100% no-repeat;
+  color: #fff8df;
+  font: 800 clamp(1.2rem, 5.1vw, 1.85rem)/1.1 'Baloo 2', 'Nunito', sans-serif;
+  text-align: center;
+  text-shadow: 0 2px 1px #75330d;
+  filter: drop-shadow(0 5px 4px #56310e65);
+}
+
+.home-sign .sprite-icon {
+  width: clamp(21px, 7vw, 38px);
+  height: clamp(21px, 7vw, 38px);
+}
+
+#kid-habits-list {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.home-mission {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(62px, 17vw, 110px);
+  align-items: center;
+  gap: clamp(5px, 1.6vw, 14px);
+  min-width: 0;
+  padding: clamp(7px, 2vw, 14px);
+}
+
+.home-mission-detail {
+  display: grid;
+  grid-template-columns: clamp(48px, 20vw, 104px) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(6px, 2vw, 16px);
+  min-width: 0;
+  text-align: start;
+  cursor: pointer;
+}
+
+.home-mission-visual {
+  display: grid;
+  width: 100%;
+  aspect-ratio: 1;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 24%;
+  background: radial-gradient(circle at 25% 20%, #e4fbff, #a5defa 72%);
+  box-shadow: inset 0 -4px 0 #92c9f0;
+}
+
+.home-mission:nth-child(3n + 2) .home-mission-visual {
+  background: radial-gradient(circle at 25% 20%, #ffeaff, #dba8f9 80%);
+  box-shadow: inset 0 -4px 0 #c997e6;
+}
+
+.home-mission:nth-child(3n + 3) .home-mission-visual {
+  background: radial-gradient(circle at 25% 20%, #fff8d6, #ffda77 80%);
+  box-shadow: inset 0 -4px 0 #eec269;
+}
+
+.home-mission-icon {
+  width: 86%;
+  aspect-ratio: 1;
+  filter: drop-shadow(0 3px 2px #25437526);
+}
+
+.home-mission-copy,
+.home-mission-reward,
+.home-mission-progress {
+  min-width: 0;
+}
+
+.home-mission-copy {
+  display: grid;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+
+.home-mission-title {
+  font: 800 clamp(1rem, 4.6vw, 1.45rem)/1.1 'Baloo 2', 'Nunito', sans-serif;
+}
+
+.home-mission-reward,
+.home-mission-progress {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.home-mission-reward {
+  color: #8d3c11;
+  font-size: clamp(.75rem, 3.15vw, .95rem);
+  font-weight: 800;
+  line-height: 1.18;
+}
+
+.home-mission-reward .sprite-icon {
+  width: 16px;
+  height: 16px;
+}
+
+.home-progress-track {
+  flex: 1;
+  height: 8px;
+  border-radius: 999px;
+  background: #e1d7c7;
+  box-shadow: inset 0 1px 2px #75685b45;
+}
+
+.home-progress-track > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(#a9e744, #409b26);
+}
+
+.home-progress-number,
+.home-mission-pill {
+  padding: 1px 5px;
+  border-radius: 999px;
+  font-size: .72rem;
+  font-weight: 900;
+}
+
+.home-progress-number {
+  background: #ffefd0;
+  color: #684420;
+  white-space: nowrap;
+}
+
+.home-mission-pill {
+  width: fit-content;
+  line-height: 1.15;
+}
+
+.home-action,
+.home-card-status {
+  display: grid;
+  width: 100%;
+  min-height: 48px;
+  justify-items: center;
+  align-content: center;
+  gap: 2px;
+  padding: 5px 1px;
+  border-radius: clamp(12px, 4vw, 21px);
+  font-size: clamp(.75rem, 3.1vw, 1.05rem);
+  font-weight: 900;
+  line-height: 1.12;
+  text-align: center;
+}
+
+.home-action {
+  min-height: clamp(57px, 17vw, 88px);
+  color: #fff;
+  text-shadow: 0 1px 2px #163e12;
+  cursor: pointer;
+}
+
+.home-action:active {
+  transform: translateY(2px);
+}
+
+
+.home-card-status {
+  align-self: start;
+  min-height: 28px;
+  padding: 4px 9px;
+  font-size: .72rem;
+  color: #fffdf2;
+  background: transparent;
+}
+
+.home-card-pending {
+  color: #492700;
+}
+
+.home-card-pending::before,
+.status-ribbon-amber::before {
+  background-position: 33.3333% 80%;
+}
+
+.home-reward-banner {
+  display: grid;
+  grid-template-columns: clamp(76px, 26vw, 144px) minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+  padding: 6px 12px;
+  border: 3px solid #e5aeff;
+  border-radius: 23px;
+  background: linear-gradient(120deg, #e6c0ff, #fff0ff 62%, #d8a7f3);
+  box-shadow: inset 0 -4px #a962e86b, 0 5px 0 #9250c8, 0 8px 15px #47326a5c;
+  color: #4c217e;
+}
+
+.home-reward-banner img {
+  width: 100%;
+  height: auto;
+  margin-block: -13px -4px;
+  filter: drop-shadow(0 5px 3px #74352255);
+}
+
+.home-reward-banner h2 {
+  font: 800 clamp(1.2rem, 5vw, 1.7rem)/1.1 'Baloo 2', 'Nunito', sans-serif;
+}
+
+.home-reward-banner p {
+  margin-top: 4px;
+  font-size: clamp(.82rem, 3.6vw, .97rem);
+  font-weight: 800;
+}
+
+#kid-view #trophy-metrics-strip {
+  margin-bottom: 14px;
+  border: 0;
+  background: var(--adventure-wood) center / 100% 100% no-repeat;
+}
+
+@media (min-width: 700px) {
+  .kid-landscape {
+    background-position: center 44%;
+  }
+}
+
+.journey-origin {
+  position: relative;
+  padding-top: clamp(64px, 20vw, 100px);
+}
+
+.journey-mascot {
+  position: absolute;
+  top: 0;
+  left: 2%;
+  width: clamp(98px, 30vw, 155px);
+  height: auto;
+  filter: drop-shadow(0 4px 3px #1b4d3c4d);
+}
+
+#trophy-detail-modal .journey-start {
+  background: url('./assets/adventure-plank.webp') center / 100% 100% no-repeat;
+  border: 0;
+  padding: 12px;
+}
+
+.journey-start :is(h3, p) {
+  color: #fff8df;
+  text-shadow: 0 1px 2px #572307;
+}
+
+@media (max-width: 355px) {
+  .home-mission-detail {
+    grid-template-columns: 52px minmax(0, 1fr);
+  }
+}
+
+.journey-header #trophy-detail-title {
+  border: 0;
+  background: none;
+  box-shadow: none;
+  font-size: clamp(1.35rem, 5.8vw, 2.75rem);
+  text-wrap: balance;
+  -webkit-text-stroke: 5px #13489d;
+  paint-order: stroke fill;
+  filter: drop-shadow(0 2px 0 #ffb537);
+}
+
+.parent-landscape {
+  background-image: linear-gradient(transparent 18%, #fff6d52b 78%),
+    url('./assets/adventure-landscape.webp');
+}
+
+/* Image skins keep the curved corners when the content wraps or grows. */
+:is(.home-mission, .home-empty, .journey-panel, .journey-reward, .home-reward-banner,
+    #trophy-metrics-strip article, #trophy-completed-list article, #trophy-empty-state,
+    #parent-logs-list article, .parent-habit-card, #parent-logs-empty,
+    #parent-tab-storage > div, #parent-gate-modal > section, .habit-form-card,
+    #delete-confirm-modal > section,
+    .flow-photo-card, .flow-caption, .reward-plaque) {
+  isolation: isolate;
+  position: relative;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+:is(.home-mission, .home-empty, .journey-panel, .journey-reward, .home-reward-banner,
+    #trophy-metrics-strip article, #trophy-completed-list article, #trophy-empty-state,
+    #parent-logs-list article, .parent-habit-card, #parent-logs-empty,
+    #parent-tab-storage > div, #parent-gate-modal > section, .habit-form-card,
+    #delete-confirm-modal > section,
+    .flow-photo-card, .flow-caption, .reward-plaque)::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  content: '';
+  border-image: var(--adventure-card) 24% 10% fill / 22px stretch;
+  filter: drop-shadow(0 4px 4px #3c281a45);
+}
+
+.home-mission {
+  padding: clamp(10px, 2.7vw, 18px);
+}
+
+.home-reward-banner::before {
+  filter: hue-rotate(245deg) saturate(1.55) drop-shadow(0 4px 4px #3c281a45);
+}
+
+:is(.home-action, .kid-tabs button,
+    #snap-photo-btn, #cancel-photo-btn, #submit-photo-btn, #quick-approve-photo-btn,
+    #open-add-habit-btn,
+    #cleanup-old-photos-btn, #cleanup-approved-photos-btn,
+    #parent-logs-list button, .journey-review-actions button,
+    #gate-cancel-btn, #gate-submit-btn, #delete-cancel-btn, #delete-confirm-btn,
+    #habit-form-modal button[type='submit']) {
+  isolation: isolate;
+  position: relative;
+  min-height: var(--button-height, 44px);
+  border: 0;
+  color: var(--button-ink, #512a14);
+  background: none;
+  box-shadow: none;
+  text-shadow: none;
+  cursor: pointer;
+}
+
+:is(.home-action, .kid-tabs button,
+    #snap-photo-btn, #cancel-photo-btn, #submit-photo-btn, #quick-approve-photo-btn,
+    #open-add-habit-btn,
+    #cleanup-old-photos-btn, #cleanup-approved-photos-btn,
+    #parent-logs-list button, .journey-review-actions button,
+    #gate-cancel-btn, #gate-submit-btn, #delete-cancel-btn, #delete-confirm-btn,
+    #habit-form-modal button[type='submit'])::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  content: '';
+  border-image: var(--button-surface, var(--adventure-gold)) 28% fill / 17px stretch;
+}
+
+.home-action {
+  --button-height: clamp(55px, 16vw, 80px);
+  padding-bottom: 5px;
+}
+
+.kid-tabs button {
+  --button-height: 48px;
+}
+
+.home-action,
+:is(#submit-photo-btn, #quick-approve-photo-btn, #open-add-habit-btn,
+    #parent-logs-list [data-action='approve-log'], [data-action='quick-approve-log'],
+    #habit-form-modal button[type='submit']) {
+  --button-surface: var(--adventure-green);
+  --button-ink: #15310b;
+}
+
+.kid-tabs button[aria-selected='true'],
+:is(#gate-submit-btn, #delete-confirm-btn, #parent-logs-list [data-action='reject-log'],
+    [data-action='quick-reject-log']) {
+  --button-surface: var(--adventure-purple);
+  --button-ink: #fff;
+  background: none;
+  box-shadow: none;
+  text-shadow: 0 1px 2px #34114d;
+}
+
+:is(#parent-habits-list button, #parent-logs-list button[aria-label]) {
+  min-width: 44px;
+}
+
+.plain-control,
+#top-settings-gear-btn.kid-settings {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 44px;
+  padding-inline: 8px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: #263e67;
+  box-shadow: none;
+  font-size: .875rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.plain-control .ui-sprite,
+.kid-settings .ui-sprite {
+  filter: drop-shadow(0 2px 2px #20334b46);
+}
+
+.parent-header,
+.parent-navigation,
+.parent-content {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+}
+
+.parent-header {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 8px;
+  min-height: 76px;
+  padding: 8px 12px;
+}
+
+.parent-header h1 {
+  color: #fffdf1;
+  font: 800 clamp(1.5rem, 6.4vw, 2.8rem)/1.08 'Baloo 2', 'Nunito', sans-serif;
+  text-align: center;
+  text-wrap: balance;
+  paint-order: stroke fill;
+  -webkit-text-stroke: clamp(4px, 1vw, 7px) #13489d;
+  filter: drop-shadow(0 2px 0 #ffaa32);
+}
+
+.parent-navigation {
+  padding-inline: 12px;
+}
+
+.parent-navigation [role='tablist'] {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.parent-navigation [role='tab'] {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: center;
+  align-items: center;
+  gap: 4px;
+  min-height: 52px;
+  padding: 7px 5px;
+  font-size: .89rem;
+  font-weight: 900;
+  color: #543019;
+  cursor: pointer;
+}
+
+.parent-navigation [role='tab']::before {
+  background-position: 33.3333% 100%;
+}
+
+.parent-navigation [role='tab'][aria-selected='true'] {
+  color: #fff;
+  text-shadow: 0 1px 2px #41136c;
+}
+
+.parent-navigation [role='tab'][aria-selected='true']::before {
+  background-position: 66.6667% 100%;
+}
+
+.parent-tab-icon {
+  width: 23px;
+  height: 23px;
+}
+
+#parent-pending-badge {
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: #7236aa;
+  color: white;
+  font-size: .75rem;
+}
+
+.parent-content {
+  padding: 14px 12px 24px;
+}
+
+@media (min-width: 700px) {
+  #parent-view:not(.hidden) {
+    display: grid;
+    grid-template-columns: 160px minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+
+  .parent-header {
+    grid-column: 1 / -1;
+  }
+
+  .parent-navigation [role='tablist'] {
+    grid-template-columns: 1fr;
+  }
+
+  .parent-navigation [role='tab'] {
+    justify-content: flex-start;
+    padding-inline: 8px;
+  }
+
+  .parent-content {
+    padding-top: 0;
+  }
+}
+
+.adventure-flow {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: #8ed13d;
+}
+
+#treasure-modal {
+  z-index: 60;
+}
+
+.flow-layout {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: 12px;
+  width: min(100%, 520px);
+  min-height: 100%;
+  padding: 12px 14px max(16px, env(safe-area-inset-bottom));
+  margin-inline: auto;
+}
+
+.flow-header {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+
+.flow-title {
+  margin: 0;
+  grid-column: 2;
+  color: #fffdf1;
+  font: 800 clamp(1.4rem, 6.5vw, 2.4rem)/1.05 'Baloo 2', 'Nunito', sans-serif;
+  text-align: center;
+  text-wrap: balance;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 5px #13489d;
+  filter: drop-shadow(0 2px 0 #ffaa32);
+}
+
+.flow-caption {
+  max-width: 100%;
+  padding: 9px 16px;
+  color: #653813;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.flow-photo-card {
+  width: min(100%, clamp(200px, 56dvh, 420px));
+  padding: 10px;
+}
+
+.flow-photo-window {
+  position: relative;
+  overflow: hidden;
+  border-radius: 13px;
+  aspect-ratio: 1;
+  background: #243b55;
+}
+
+.flow-photo-window :is(video, img) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.flow-camera-loading:not(.hidden) {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 6px;
+  background: #243b55;
+  color: #fff;
+  font-weight: 800;
+}
+
+.flow-flip {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+}
+
+.flow-actions {
+  display: grid;
+  width: 100%;
+  gap: 8px;
+}
+
+.flow-photo-actions {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.flow-wide {
+  grid-column: 1 / -1;
+}
+
+.flow-actions button {
+  --button-height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 13px;
+  font-weight: 900;
+}
+
+.flow-chest {
+  width: min(70%, clamp(135px, 34dvh, 245px));
+  margin-block: 3px;
+  cursor: pointer;
+}
+
+.flow-chest img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 7px 5px #694b2e50);
+}
+
+.flow-reward-card {
+  width: 100%;
+  padding: 15px 18px;
+  color: #5c366e;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.flow-reward-card h3 {
+  font: 800 clamp(1.35rem, 6vw, 2rem)/1.13 'Baloo 2', 'Nunito', sans-serif;
+}
+
+.flow-reward-card p {
+  margin-top: 5px;
+  font-size: .92rem;
+  font-weight: 800;
+}
+
+.flow-reward-days {
+  color: #5f421e;
+}
+
+.trophy-tab-badge {
+  min-width: 20px;
+  padding: 2px 5px;
+  border-radius: 999px;
+  background: #9c321b;
+  color: #fff;
+  font-size: .74rem;
+  font-weight: 900;
+  line-height: 1.2;
+  text-align: center;
+}
+
+#trophy-completed-list,
+.trophy-group,
+.trophy-card-list {
+  display: grid;
+  gap: 12px;
+}
+
+@media (max-width: 360px) {
+  .parent-tab-icon {
+    width: 18px;
+    height: 18px;
+  }
+
+  .parent-navigation [role='tab'] {
+    font-size: .8rem;
+  }
+}
+
+.home-card-done::before,
+.status-ribbon-green::before {
+  background-position: 66.6667% 80%;
+  filter: brightness(.82);
+}
+
+.journey-stage-icon {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  width: 48px;
+  min-height: 48px;
+  flex-shrink: 0;
+  padding-top: 3px;
+  filter: drop-shadow(0 2px 2px #56381855);
+}
+
+.journey-stage-icon .ui-sprite {
+  width: 19px;
+  height: 19px;
+}
+
+.parent-habits-empty {
+  padding: 24px 16px;
+  text-align: center;
+}
+
+.parent-habits-empty p + p {
+  margin-top: 4px;
+}
+
+.parent-habit-card {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  min-width: 0;
+  padding: 14px;
+  color: #182d62;
+}
+
+.parent-habit-heading {
+  display: grid;
+  grid-template-columns: clamp(44px, 13vw, 64px) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 7px;
+}
+
+.parent-habit-actions {
+  display: flex;
+}
+
+.parent-habit-actions .plain-control {
+  padding-inline: 3px;
+}
+
+.parent-habit-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  color: #663615;
+  font-size: .83rem;
+  font-weight: 800;
+}
+
+.parent-habit-link {
+  min-height: 44px;
+  color: #65359b;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.habit-form-layout {
+  justify-content: flex-start;
+  width: min(100%, 590px);
+}
+
+.habit-form-card {
+  display: grid;
+  gap: 16px;
+  width: 100%;
+  padding: clamp(14px, 4.5vw, 25px);
+  color: #382915;
+}
+
+.habit-form-card input[type='text'] {
+  background: #fffdf3;
+  border: 1px solid #ceac75;
+  min-height: 44px;
+}
+
+.habit-form-switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid #c89b644d;
+}
+
+#target-days-picker button {
+  min-height: 44px;
+}
+
+.home-mission-pill.counter-pill {
+  gap: 0;
+  font-size: .73rem;
+  line-height: 1.15;
+  white-space: normal;
+}
+
+.home-mission-pill.counter-pill {
+  padding: 2px 7px;
+}
+
+
+.gate-math-panel {
+  margin-bottom: 12px;
+}
+
+.gate-math-pill {
+  justify-content: center;
+  min-width: min(100%, 145px);
+  padding: 8px 14px;
+  font-size: clamp(1.45rem, 7vw, 2rem);
+  line-height: 1.2;
+}
+
+.counter-pill.storage-metric {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  min-height: 62px;
+  padding: 6px 4px;
+  border-radius: 14px;
+  text-align: center;
+  white-space: normal;
+}
+
+.storage-metric-label {
+  line-height: 1.15;
+}
+
+.parent-habit-open {
+  text-align: start;
+  cursor: pointer;
+}
+
+.parent-habit-open::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 18px;
+}
+
+.parent-habit-actions,
+.parent-habit-footer .parent-habit-link {
+  position: relative;
+  z-index: 1;
+}
+
+.home-mission-with-ribbon {
+  grid-template-columns: minmax(0, 1fr) clamp(78px, 23vw, 117px);
+}
+
+.status-ribbon {
+  display: inline-grid;
+  place-content: center;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 26px;
+  padding: 4px 12px;
+  font-size: .77rem;
+  font-weight: 900;
+  line-height: 1.14;
+  text-align: center;
+}
+
+
+.status-ribbon-green {
+  color: #fffdf2;
+}
+
+.status-ribbon-amber {
+  color: #492700;
+}
+
+.journey-title {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  max-width: 100%;
+  color: #fffdf2;
+  font: 800 1.5rem/1.08 'Baloo 2', 'Nunito', sans-serif;
+}
+
+#trophy-detail-name {
+  min-width: 0;
+}
+
+#trophy-detail-icon {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  -webkit-text-stroke: 0;
+}
+
+.counter-pill.habit-icon-option {
+  width: 100%;
+  height: 48px;
+  justify-content: center;
+  padding: 3px;
+  cursor: pointer;
+}
+
+.habit-icon-option[aria-pressed='true'] {
+  outline: 2px solid #763ab0;
+  outline-offset: 1px;
+}

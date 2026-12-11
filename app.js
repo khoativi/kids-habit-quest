@@ -3,14 +3,14 @@
  */
 
 const ICONS = ['🪥', '📚', '🧸', '🛏️', '🍚', '🏃', '🚿', '🎹', '🥦', '🎒'];
-const TARGET_DAYS_OPTIONS = [1, 3, 5, 7, 14, 30];
+const TARGET_DAYS_OPTIONS = [1, 2, 3, 5, 7, 14, 30];
 
-function isHabitReadyToClaim(habit) {
+function isHabitCompleted(habit) {
   if (!habit) return false;
   return (habit.currentStreak || 0) >= habit.targetDays || Boolean(habit.forceCompleted);
 }
 
-// Cute Chibi 3D Sprite Sheet Map (100% unified icons-sprite.png)
+// Habit icon positions in the adventure sprite
 const SPRITE_MAP = {
   '🪥': 'sp-toothbrush',
   '📚': 'sp-books',
@@ -52,12 +52,10 @@ const state = {
   mode: 'kid', // 'kid' | 'parent'
   kidTab: 'home', // 'home' | 'trophy' | 'rewards'
   parentTab: 'review', // 'review' | 'manage' | 'storage'
-  reviewFilter: 'pending', // 'pending' | 'week'
   activeCaptureHabitId: null,
   pendingCompressedPhoto: null,
   cameraStream: null,
   cameraFacingMode: 'user',
-  activeTreasureHabitId: null,
   gateExpectedAnswer: null,
   gateOnSuccess: null,
   formIcon: ICONS[0],
@@ -184,7 +182,7 @@ async function evaluateStreakResets() {
 
   for (const habit of state.habits) {
     if (habit.currentStreak <= 0) continue;
-    if (isHabitReadyToClaim(habit)) continue;
+    if (isHabitCompleted(habit)) continue;
 
     const habitLogs = state.logs.filter((l) => l.habitId === habit.id);
     const hasRecentValidLog = habitLogs.some(
@@ -234,17 +232,30 @@ function renderKidView() {
   const approvedCount = state.logs.filter((l) => l.status === 'approved').length;
   $('kid-level-text').textContent = `Lv. ${approvedCount}`;
 
-  const doneTodayCount = state.habits.filter((h) => {
-    const log = getTodayLogForHabit(h.id);
-    return log && (log.status === 'approved' || log.status === 'pending');
-  }).length;
+  const latestLegacyCompletion = new Map();
+  for (const reward of state.claimedRewards) {
+    if (!reward.habitId) continue;
+    const previous = latestLegacyCompletion.get(reward.habitId) || 0;
+    latestLegacyCompletion.set(reward.habitId, Math.max(previous, reward.claimedAt));
+  }
+  const missions = state.habits.map((habit) => ({
+    habit,
+    todayStatus: getTodayLogForHabit(habit.id)?.status,
+    completed: isHabitCompleted(habit),
+  }));
+  const currentMissions = missions.filter(({ habit, completed }) => {
+    if (completed) return false;
+    const legacyDate = latestLegacyCompletion.get(habit.id);
+    // The old claim flow reset the habit. Keep those completed missions archived
+    // unless the child already started another cycle.
+    return !legacyDate || (habit.currentStreak || 0) > 0 ||
+      state.logs.some((log) => log.habitId === habit.id && log.timestamp > legacyDate);
+  });
+  const completedHabits = missions.filter(({ completed }) => completed).map(({ habit }) => habit);
+  const doneTodayCount = missions.filter(({ todayStatus }) => todayStatus === 'approved' || todayStatus === 'pending').length;
   $('today-done-count').textContent = `${doneTodayCount}/${state.habits.length}`;
 
-  const remainingToday = Math.max(0, state.habits.length - doneTodayCount);
-  if ($('remaining-quests-badge')) {
-    $('remaining-quests-badge').textContent =
-      remainingToday > 0 ? `Còn ${remainingToday} nhiệm vụ` : 'Hoàn thành hôm nay!';
-  }
+  const remainingToday = currentMissions.filter(({ todayStatus }) => todayStatus !== 'pending' && todayStatus !== 'approved').length;
 
   const pendingCount = state.logs.filter((l) => l.status === 'pending').length;
   if ($('top-pending-dot')) $('top-pending-dot').classList.toggle('hidden', pendingCount === 0);
@@ -268,140 +279,78 @@ function renderKidView() {
     homeBadge.classList.add('hidden');
   }
 
-  // Segmented 2-Tab Bar styles (Bigger fonts & icons)
-  const activeTabCls =
-    'relative flex items-center justify-center gap-2 py-2.5 px-3 rounded-full bg-light-primary text-light-on-primary shadow-sm transition';
-  const inactiveTabCls =
-    'relative flex items-center justify-center gap-2 py-2.5 px-3 rounded-full text-light-on-surface hover:bg-light-surface-container transition';
+  const completionBadge = $('tab-trophy-badge');
+  completionBadge.textContent = completedHabits.length;
+  completionBadge.classList.toggle('hidden', completedHabits.length === 0);
+  $('top-tab-trophy').setAttribute('aria-label',
+    completedHabits.length ? `Thành tích, ${completedHabits.length} nhiệm vụ hoàn thành` : 'Thành tích');
 
-  $('top-tab-home').className = isHome ? activeTabCls : inactiveTabCls;
-  $('top-tab-trophy').className = isTrophy ? activeTabCls : inactiveTabCls;
+  $('top-tab-home').setAttribute('aria-selected', String(isHome));
+  $('top-tab-trophy').setAttribute('aria-selected', String(isTrophy));
 
   if (isTrophy) {
-    renderKidTrophyView(totalStreaks);
+    renderKidTrophyView(totalStreaks, completedHabits);
     return;
   }
 
   // Render Screen 1: Mission List
   const container = $('kid-habits-list');
-  const emptyEl = $('kid-empty-state');
+  $('kid-empty-state').classList.toggle('hidden', state.habits.length > 0);
+  $('kid-all-done-state').classList.toggle('hidden', state.habits.length === 0 || currentMissions.length > 0);
 
-  if (state.habits.length === 0) {
-    container.innerHTML = '';
-    emptyEl.classList.remove('hidden');
-    return;
-  }
-  emptyEl.classList.add('hidden');
-
-  container.innerHTML = state.habits
-    .map((habit) => {
-      const todayLog = getTodayLogForHabit(habit.id);
-      const isChestReady = isHabitReadyToClaim(habit);
-      const isEarlyApproved = Boolean(habit.forceCompleted) && (habit.currentStreak || 0) < habit.targetDays;
-      const isPendingToday = todayLog && todayLog.status === 'pending';
-      const isApprovedToday = todayLog && todayLog.status === 'approved';
-      const isRejectedToday = todayLog && todayLog.status === 'rejected';
-
+  container.innerHTML = currentMissions
+    .map(({ habit, todayStatus }) => {
+      const isRejectedToday = todayStatus === 'rejected';
       const pct = Math.min(100, Math.round(((habit.currentStreak || 0) / habit.targetDays) * 100));
       const remainingDays = Math.max(0, habit.targetDays - (habit.currentStreak || 0));
 
-      let actionCta = '';
-      if (isChestReady) {
-        actionCta = `
-          <button
-            type="button"
-            data-action="open-treasure"
-            data-habit-id="${habit.id}"
-            class="flex-shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-star-gold text-light-on-surface btn-3d-gold transition-transform duration-state-change animate-float"
-          >
-            <span class="sprite-icon sp-chest w-5 h-5" aria-hidden="true"></span>
-            <span class="font-label text-sm font-extrabold whitespace-nowrap">Nhận quà</span>
-          </button>
-        `;
-      } else if (isPendingToday) {
-        actionCta = `
-          <div class="flex-shrink-0 inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-full bg-parchment-warm border-2 border-star-gold text-wood-brown animate-soft-pulse">
-            <span class="ui-sprite ui-hourglass w-5 h-5" aria-hidden="true"></span>
-            <span class="font-label text-xs sm:text-sm font-extrabold whitespace-nowrap">Chờ duyệt</span>
-          </div>
-        `;
-      } else if (isApprovedToday) {
-        actionCta = `
-          <span class="flex-shrink-0 inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-full border-2 border-dashed border-quest-green bg-light-surface text-quest-green">
-            <span class="ui-sprite ui-check w-5 h-5" aria-hidden="true"></span>
-            <span class="font-label text-xs sm:text-sm font-extrabold whitespace-nowrap">Xong hôm nay</span>
+      const actionCta = todayStatus === 'approved'
+        ? `
+          <span class="home-card-status home-card-done">
+            <span>Xong hôm nay</span>
           </span>
-        `;
-      } else {
-        actionCta = `
+        `
+        : todayStatus === 'pending'
+        ? `
+          <div class="home-card-status home-card-pending">
+            <span>Chờ duyệt</span>
+          </div>
+        `
+        : `
           <button
             type="button"
             data-action="complete-habit"
             data-habit-id="${habit.id}"
-            class="flex-shrink-0 inline-flex items-center justify-center px-5 py-2 rounded-full bg-quest-green text-light-on-tertiary btn-3d-green transition-transform duration-state-change"
+            class="home-action"
           >
-            <span class="font-label text-sm font-extrabold whitespace-nowrap">Bắt đầu</span>
+            <span class="ui-sprite ui-rocket w-5 h-5" aria-hidden="true"></span>
+            <span>Bắt đầu</span>
           </button>
         `;
-      }
 
-      const pillText = isEarlyApproved
-        ? 'Ba mẹ duyệt hoàn thành'
-        : isChestReady
-        ? 'Đã hoàn thành!'
-        : isRejectedToday
-        ? 'Làm lại nhé'
-        : `Còn ${remainingDays} ngày`;
-
-      const pillColorClass = isEarlyApproved
-        ? 'bg-light-secondary-container text-treasure-purple-dark'
-        : isChestReady
-        ? 'bg-parchment-warm text-wood-brown'
-        : isRejectedToday
-        ? 'bg-light-error-container text-light-on-error-container'
-        : 'bg-light-surface-variant text-light-on-surface-variant';
+      const pillText = isRejectedToday ? 'Làm lại nhé' : `Còn ${remainingDays} ngày`;
 
       return `
-        <article class="flex flex-col gap-3 p-3.5 rounded-xl bg-light-surface border-2 ${
-          isChestReady ? 'border-star-gold' : 'border-light-outline-variant hover:border-star-gold'
-        } shadow-md transition-colors">
-          <!-- Top Row: Icon + Full-width Title & Reward (No 3-column squeeze!) -->
-          <div
-            data-action="view-trophy-detail"
-            data-habit-id="${habit.id}"
-            class="flex items-center gap-3 cursor-pointer min-w-0"
-          >
-            <div class="w-16 h-16 flex-shrink-0 rounded-xl overflow-hidden flex items-center justify-center">
-              ${renderHabitVisual(habit.icon, 'w-full h-full object-cover rounded-xl', 'w-14 h-14')}
-            </div>
-            <div class="flex flex-col gap-1 flex-1 min-w-0">
-              <h3 class="font-title text-[17px] sm:text-[19px] font-extrabold text-light-on-surface leading-snug">
-                ${escapeHtml(habit.title)}
-              </h3>
-              <div class="flex items-center gap-1.5 text-light-on-surface-variant min-w-0">
-                <span class="sprite-icon sp-chest w-5 h-5 shrink-0" aria-hidden="true"></span>
-                <p class="font-body text-sm font-bold leading-snug">Quà: ${escapeHtml(stripEmojis(habit.reward))}</p>
-              </div>
-            </div>
-          </div>
-
-          <!-- Bottom Row: Progress + Pill on left, CTA on right -->
-          <div class="flex items-center justify-between gap-3 pt-2 border-t border-light-outline-variant/60">
-            <div
-              data-action="view-trophy-detail"
-              data-habit-id="${habit.id}"
-              class="flex-1 flex flex-col gap-1 min-w-0 cursor-pointer"
-            >
-              <div class="flex items-center justify-between gap-2">
-                <span class="font-label text-xs font-extrabold text-light-on-surface-variant tabular-nums">${habit.currentStreak || 0}/${habit.targetDays} ngày</span>
-                <span class="px-2 py-0.5 rounded-full ${pillColorClass} font-label text-[11px] font-extrabold whitespace-nowrap">${pillText}</span>
-              </div>
-              <div class="w-full h-2.5 rounded-full bg-light-surface-container-high overflow-hidden">
-                <div class="h-full rounded-full bg-quest-green transition-all duration-500" style="width: ${Math.max(8, pct)}%"></div>
-              </div>
-            </div>
-            ${actionCta}
-          </div>
+        <article class="home-mission${todayStatus === 'approved' || todayStatus === 'pending' ? ' home-mission-with-ribbon' : ''}">
+          <button type="button" class="home-mission-detail" data-action="view-trophy-detail" data-habit-id="${habit.id}">
+            <span class="home-mission-visual" aria-hidden="true">
+              ${renderHabitVisual(habit.icon, 'w-full h-full object-cover rounded-xl', 'home-mission-icon')}
+            </span>
+            <span class="home-mission-copy">
+              <span class="home-mission-title">${escapeHtml(habit.title)}</span>
+              <span class="home-mission-reward">
+                <span class="sprite-icon sp-chest" aria-hidden="true"></span>
+                <span>Quà: ${escapeHtml(stripEmojis(habit.reward))}</span>
+              </span>
+              <span class="home-mission-progress">
+                <span class="home-progress-track" aria-hidden="true">
+                  <span style="width: ${pct}%"></span>
+                </span>
+              </span>
+              <span class="home-mission-pill counter-pill">${pillText}</span>
+            </span>
+          </button>
+          ${actionCta}
         </article>
       `;
     })
@@ -409,191 +358,68 @@ function renderKidView() {
 }
 
 // ==================== SCREEN 2: BẢNG THÀNH TÍCH RENDER ====================
-function renderKidTrophyView(totalStreaks) {
-  const readyHabits = state.habits.filter((h) => isHabitReadyToClaim(h));
-  const approvedLogs = state.logs.filter((l) => l.status === 'approved');
+function renderKidTrophyView(totalStreaks, completedHabits) {
+  const approvedCount = state.logs.filter((log) => log.status === 'approved').length;
 
-  $('trophy-rewards-count').textContent = readyHabits.length + state.claimedRewards.length;
-  $('trophy-approved-count').textContent = approvedLogs.length;
+  const cards = [
+    ...completedHabits.map((habit) => renderTrophyCard(habit)),
+    ...state.claimedRewards.map((reward) => renderTrophyCard(reward, true)),
+  ];
+  $('trophy-rewards-count').textContent = cards.length;
+  $('trophy-approved-count').textContent = approvedCount;
   $('trophy-best-streak').textContent = totalStreaks;
 
-  const container = $('trophy-completed-list');
-  const emptyEl = $('trophy-empty-state');
-
-  const cards = [];
-
-  // 1. Completed habits waiting for reward claim (Full streak OR parent early-approved e.g. 6/7)
-  readyHabits.forEach((h) => {
-    const completedDays = Math.min(h.targetDays, h.currentStreak || 0);
-    const isEarlyApproved = Boolean(h.forceCompleted) && completedDays < h.targetDays;
-
-    cards.push(`
-      <article class="relative flex items-center gap-3 p-3.5 rounded-xl bg-light-surface border-2 border-star-gold shadow-md">
-        <div
-          data-action="view-trophy-detail"
-          data-habit-id="${h.id}"
-          class="w-16 h-16 flex-shrink-0 rounded-xl overflow-hidden flex items-center justify-center cursor-pointer"
-        >
-          ${renderHabitVisual(h.icon, 'w-full h-full object-cover rounded-xl', 'w-14 h-14')}
-        </div>
-        <div class="flex flex-col gap-1 flex-1 min-w-0">
-          <div class="flex items-start justify-between gap-2">
-            <h3
-              data-action="view-trophy-detail"
-              data-habit-id="${h.id}"
-              class="font-title text-[17px] font-extrabold text-light-on-surface leading-snug cursor-pointer"
-            >
-              ${escapeHtml(h.title)}
-            </h3>
-            <button
-              type="button"
-              data-action="open-treasure"
-              data-habit-id="${h.id}"
-              class="flex-shrink-0 inline-flex items-center gap-1 px-3 py-1 rounded-full bg-star-gold text-light-on-surface btn-3d-gold transition-transform"
-            >
-              <span class="sprite-icon sp-chest w-4 h-4" aria-hidden="true"></span>
-              <span class="font-label text-xs font-extrabold whitespace-nowrap">Nhận quà</span>
-            </button>
-          </div>
-          <div
-            data-action="view-trophy-detail"
-            data-habit-id="${h.id}"
-            class="flex items-center gap-1.5 text-light-on-surface-variant cursor-pointer"
-          >
-            <span class="sprite-icon sp-chest w-4 h-4 shrink-0" aria-hidden="true"></span>
-            <p class="font-body text-sm font-bold leading-snug">Quà: ${escapeHtml(stripEmojis(h.reward))}</p>
-          </div>
-          <div class="flex items-center flex-wrap gap-1.5 mt-0.5">
-            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-light-surface-container font-label text-xs font-extrabold text-light-on-surface tabular-nums">
-              Hoàn thành ${completedDays}/${h.targetDays} ngày
-            </span>
-            ${
-              isEarlyApproved
-                ? '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-light-secondary-container text-treasure-purple-dark font-label text-xs font-extrabold">Ba mẹ duyệt</span>'
-                : ''
-            }
-          </div>
-        </div>
-      </article>
-    `);
-  });
-
-  // 2. Claimed Rewards History Cards (Completed & Reward Claimed)
-  state.claimedRewards.forEach((item) => {
-    const doneDays = item.completedDays !== undefined ? item.completedDays : item.targetDays;
-    const isEarlyApproved = Boolean(item.earlyApproved) && doneDays < item.targetDays;
-
-    cards.push(`
-      <article
-        data-action="view-trophy-detail"
-        data-habit-id="${item.habitId || ''}"
-        data-reward-id="${item.id}"
-        class="relative flex items-center gap-3 p-3.5 rounded-xl bg-parchment-warm border-2 border-star-gold shadow-md cursor-pointer"
-      >
-        <div class="w-16 h-16 flex-shrink-0 rounded-xl overflow-hidden flex items-center justify-center">
-          ${renderHabitVisual(item.icon, 'w-full h-full object-cover rounded-xl', 'w-14 h-14')}
-        </div>
-        <div class="flex flex-col gap-1 flex-1 min-w-0">
-          <div class="flex items-start justify-between gap-2">
-            <h3 class="font-title text-[17px] font-extrabold text-light-on-surface leading-snug">${escapeHtml(item.title)}</h3>
-            <span class="flex-shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-quest-green bg-light-surface text-quest-green">
-              <span class="ui-sprite ui-check w-4 h-4" aria-hidden="true"></span>
-              <span class="font-label text-xs font-extrabold whitespace-nowrap">Đã nhận quà</span>
-            </span>
-          </div>
-          <div class="flex items-center gap-1.5 text-treasure-purple-dark">
-            <span class="sprite-icon sp-crown w-4 h-4 shrink-0" aria-hidden="true"></span>
-            <p class="font-label text-sm font-bold leading-snug">Quà: ${escapeHtml(stripEmojis(item.reward))}</p>
-          </div>
-          <div class="flex items-center flex-wrap gap-1.5 mt-0.5">
-            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-light-surface font-label text-xs font-extrabold text-light-on-surface tabular-nums">
-              Hoàn thành ${doneDays}/${item.targetDays} ngày
-            </span>
-            ${
-              isEarlyApproved
-                ? '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-light-secondary-container text-treasure-purple-dark font-label text-xs font-extrabold">Ba mẹ duyệt</span>'
-                : ''
-            }
-            <span class="font-mono text-xs text-light-on-surface-variant">${formatTimestamp(item.claimedAt)}</span>
-          </div>
-        </div>
-      </article>
-    `);
-  });
-
-  if (cards.length === 0) {
-    container.innerHTML = '';
-    emptyEl.classList.remove('hidden');
-  } else {
-    emptyEl.classList.add('hidden');
-    container.innerHTML = cards.join('');
-  }
+  $('trophy-empty-state').classList.toggle('hidden', cards.length > 0);
+  $('trophy-completed-list').innerHTML = cards.length > 0
+    ? `<section class="trophy-group">
+         <h2 class="home-sign">Nhiệm vụ hoàn thành</h2>
+         <div class="trophy-card-list">${cards.join('')}</div>
+       </section>`
+    : '';
 }
 
-// ==================== TAB C: PHẦN THƯỞNG RENDER ====================
-function renderKidRewardsView() {
-  const container = $('rewards-showcase-list');
-  if (!container) return;
+function renderTrophyCard(item, claimed = false) {
+  const habitId = claimed ? item.habitId || '' : item.id;
+  const completedDays = claimed
+    ? item.completedDays ?? item.targetDays
+    : Math.min(item.targetDays, item.currentStreak || 0);
+  const earlyApproved = Boolean(claimed ? item.earlyApproved : item.forceCompleted)
+    && completedDays < item.targetDays;
 
-  if (state.habits.length === 0 && state.claimedRewards.length === 0) {
-    container.innerHTML = `
-      <div class="p-8 text-center rounded-xl bg-light-surface border-2 border-light-outline-variant shadow-md">
-        <span class="sprite-icon sp-chest w-10 h-10 mb-2" aria-hidden="true"></span>
-        <p class="font-title text-title-md text-light-on-surface">Chưa có phần thưởng nào!</p>
-      </div>
-    `;
-    return;
-  }
-
-  container.innerHTML = state.habits
-    .map((h) => {
-      const isReady = h.currentStreak >= h.targetDays;
-      const pct = Math.min(100, Math.round(((h.currentStreak || 0) / h.targetDays) * 100));
-      return `
-        <article
-          data-action="${isReady ? 'open-treasure' : 'preview-treasure-reward'}"
-          data-habit-id="${h.id}"
-          data-title="${escapeHtml(h.title)}"
-          data-reward="${escapeHtml(stripEmojis(h.reward))}"
-          data-days="${h.targetDays}"
-          class="flex items-center justify-between gap-gutter-md p-gutter-md rounded-xl ${
-            isReady ? 'bg-parchment-warm border-2 border-star-gold' : 'bg-light-surface border-2 border-light-outline-variant'
-          } shadow-md cursor-pointer hover:border-star-gold transition"
-        >
-          <div class="w-16 h-16 flex-shrink-0 flex items-center justify-center animate-float">
-            <span class="sprite-icon sp-chest w-14 h-14 drop-shadow-sm" aria-hidden="true"></span>
-          </div>
-          <div class="flex-1 flex flex-col gap-gutter-xs min-w-0">
-            <span class="inline-flex items-center px-gutter-sm py-0.5 rounded-full w-fit font-label text-label-sm ${
-              isReady ? 'bg-star-gold text-light-on-surface' : 'bg-light-secondary-container text-treasure-purple-dark'
-            }">
-              ${isReady ? '★ Sẵn sàng mở rương!' : `Tiến độ ${h.currentStreak}/${h.targetDays} ngày (${pct}%)`}
-            </span>
-            <h3 class="font-headline text-headline-md text-treasure-purple-dark leading-tight">
-              ${escapeHtml(stripEmojis(h.reward))}
-            </h3>
-            <p class="font-body text-body-sm text-light-on-surface-variant">Nhiệm vụ: ${escapeHtml(h.title)}</p>
-          </div>
-          <span class="flex-shrink-0 inline-flex items-center justify-center w-10 h-10 rounded-full bg-quest-orange text-light-on-primary shadow-md">
-            <span class="ui-sprite ui-back w-6 h-6 rotate-180" aria-hidden="true"></span>
+  return `
+    <article class="home-mission home-mission-with-ribbon">
+      <button type="button" class="home-mission-detail" data-action="view-trophy-detail"
+        data-habit-id="${habitId}" data-reward-id="${claimed ? item.id : ''}">
+        <span class="home-mission-visual" aria-hidden="true">
+          ${renderHabitVisual(item.icon, 'w-full h-full object-cover rounded-xl', 'home-mission-icon')}
+        </span>
+        <span class="home-mission-copy">
+          <span class="home-mission-title">${escapeHtml(item.title)}</span>
+          <span class="home-mission-reward">
+            <span class="sprite-icon sp-chest" aria-hidden="true"></span>
+            <span>Quà: ${escapeHtml(stripEmojis(item.reward))}</span>
           </span>
-        </article>
-      `;
-    })
-    .join('');
+          <span class="home-mission-pill counter-pill">
+            ${completedDays}/${item.targetDays} ngày${earlyApproved ? ' · Ba mẹ duyệt' : ''}
+          </span>
+        </span>
+      </button>
+      <span class="home-card-status home-card-done">Hoàn thành</span>
+    </article>
+  `;
 }
 
-// ==================== SCREEN 3: HÀNH TRÌNH KHO BÁU (Journey Detail) ====================
 function openTrophyDetailModal(habitId, rewardId = '', options = {}) {
   SoundFX.ting();
   const habit = state.habits.find((h) => h.id === habitId);
   const rewardItem = state.claimedRewards.find((r) => r.id === rewardId);
   const isParentReviewMode = Boolean(options && options.parentReviewMode);
 
-  const title = habit ? habit.title : rewardItem ? rewardItem.title : 'Hành trình kho báu';
-  const icon = habit ? habit.icon : rewardItem ? rewardItem.icon : '🏆';
-  const rewardText = habit ? habit.reward : rewardItem ? rewardItem.reward : '';
-  const targetDays = habit ? habit.targetDays : rewardItem ? rewardItem.targetDays : 7;
+  const mission = rewardItem || habit;
+  const title = mission?.title ?? 'Hành trình kho báu';
+  const icon = mission?.icon ?? '🏆';
+  const rewardText = mission?.reward ?? '';
+  const targetDays = mission?.targetDays ?? 7;
   const rawStreak = rewardItem
     ? rewardItem.completedDays !== undefined
       ? rewardItem.completedDays
@@ -606,22 +432,23 @@ function openTrophyDetailModal(habitId, rewardId = '', options = {}) {
     : Boolean(habit && habit.forceCompleted) && rawStreak < targetDays;
 
   $('trophy-detail-icon').innerHTML = renderHabitVisual(icon, 'w-full h-full object-cover', 'w-8 h-8');
-  $('trophy-detail-title').textContent = title;
-  $('trophy-detail-subtitle').textContent = isEarlyApprovedDetail
-    ? `Hoàn thành ${rawStreak}/${targetDays} ngày • Ba mẹ duyệt`
-    : `Hành trình ${targetDays} ngày chinh phục kho báu`;
+  $('trophy-detail-name').textContent = title;
+  const earlyApproval = $('trophy-detail-early');
+  earlyApproval.textContent = isEarlyApprovedDetail ? `Hoàn thành ${rawStreak}/${targetDays} ngày · Ba mẹ duyệt` : '';
+  earlyApproval.classList.toggle('hidden', !isEarlyApprovedDetail);
 
   const habitLogs = habitId
-    ? state.logs.filter((l) => l.habitId === habitId).slice().reverse()
+    ? state.logs.filter((l) => l.habitId === habitId && (!rewardItem || l.timestamp <= rewardItem.claimedAt)).reverse()
     : [];
   const approvedLogs = habitLogs.filter((l) => l.status === 'approved');
-  const pendingLog = habitLogs.find((l) => l.status === 'pending');
+  const pendingLog = rewardItem ? null : habitLogs.find((l) => l.status === 'pending');
   const rejectedLogs = habitLogs.filter((l) => l.status === 'rejected');
 
-  const completedCount = Math.min(targetDays, Math.max(rawStreak, approvedLogs.length));
+  const completedCount = rewardItem ? rawStreak : Math.min(targetDays, Math.max(rawStreak || 0, approvedLogs.length));
 
   const stagesHtml = [];
   for (let day = 1; day <= targetDays; day++) {
+    const dayBadge = `<span class="journey-number" aria-hidden="true">${day}</span>`;
     const isCompleted = day <= completedCount;
     const isCurrentPending = !isCompleted && day === completedCount + 1 && !!pendingLog;
     // Align approved logs from the latest completed day backwards so newly approved check-in photos always show on the newest completed day!
@@ -645,15 +472,15 @@ function openTrophyDetailModal(habitId, rewardId = '', options = {}) {
                ${renderHabitVisual(icon, 'w-full h-full object-cover rounded-xl', 'w-14 h-14')}
              </div>`;
 
-      // Transparent check sprite (NO green background circle!)
       stagesHtml.push(`
         <div class="relative z-10 flex items-center gap-3">
-          <div class="w-12 h-12 flex-shrink-0 flex items-center justify-center bg-transparent">
-            <span class="ui-sprite ui-check w-11 h-11 drop-shadow-md" aria-hidden="true"></span>
+          <div class="journey-stage-icon">
+            ${dayBadge}
+            <span class="ui-sprite ui-check w-6 h-6" aria-hidden="true"></span>
           </div>
-          <article class="flex-1 flex items-center justify-between gap-2.5 p-3 rounded-xl bg-light-surface border-2 border-quest-green shadow-md">
+          <article class="journey-panel journey-panel-done flex-1 min-w-0 flex items-center justify-between gap-2.5 p-3 rounded-xl bg-light-surface shadow-md">
             <div class="flex flex-col gap-1 min-w-0">
-              <span class="inline-flex items-center px-3 py-0.5 rounded-full bg-quest-green text-light-on-tertiary w-fit font-label text-xs sm:text-sm font-extrabold">
+              <span class="journey-status-label status-ribbon status-ribbon-green">
                 Ngày ${day} • Đã vượt qua!
               </span>
               <div class="flex items-center gap-1.5 text-light-on-surface">
@@ -681,20 +508,21 @@ function openTrophyDetailModal(habitId, rewardId = '', options = {}) {
 
       stagesHtml.push(`
         <div class="relative z-10 flex items-center gap-3">
-          <div class="w-12 h-12 flex-shrink-0 flex items-center justify-center bg-transparent animate-soft-pulse">
-            <span class="ui-sprite ui-hourglass w-10 h-10 drop-shadow-md" aria-hidden="true"></span>
+          <div class="journey-stage-icon">
+            ${dayBadge}
+            <span class="ui-sprite ui-hourglass w-6 h-6" aria-hidden="true"></span>
           </div>
-          <article class="flex-1 flex flex-col gap-2.5 p-3 rounded-xl bg-parchment-warm border-2 border-star-gold shadow-md">
+          <article class="journey-panel flex-1 min-w-0 flex flex-col gap-2.5 p-3 rounded-xl bg-parchment-warm border-2 border-star-gold shadow-md">
             <div class="flex items-center justify-between gap-2.5">
               <div class="flex flex-col gap-1 min-w-0">
-                <span class="inline-flex items-center px-3 py-0.5 rounded-full bg-wood-brown text-white w-fit font-label text-xs sm:text-sm font-extrabold">
+                <span class="journey-status-label status-ribbon status-ribbon-amber">
                   Ngày ${day} • Chờ ba mẹ duyệt
                 </span>
                 <span class="font-mono text-xs sm:text-sm text-light-on-surface tabular-nums">${formatTimestamp(pendingLog.timestamp)}</span>
               </div>
               ${pendingThumbHtml}
             </div>
-            <div class="flex items-center gap-2 pt-2 border-t border-star-gold/50">
+            <div class="journey-review-actions flex flex-wrap items-center gap-2 pt-2 border-t border-star-gold/50">
               <button
                 type="button"
                 data-action="quick-approve-log"
@@ -722,13 +550,13 @@ function openTrophyDetailModal(habitId, rewardId = '', options = {}) {
         </div>
       `);
     } else {
-      // Show "Ngày 2", "Ngày 3", "Ngày 4", "Ngày 5" clearly!
       stagesHtml.push(`
         <div class="relative z-10 flex items-center gap-3">
-          <div class="w-12 h-12 flex-shrink-0 flex items-center justify-center bg-transparent">
-            <span class="sprite-icon sp-lock w-9 h-9 drop-shadow" aria-hidden="true"></span>
+          <div class="journey-stage-icon">
+            ${dayBadge}
+            <span class="sprite-icon sp-lock w-5 h-5 drop-shadow" aria-hidden="true"></span>
           </div>
-          <div class="flex-1 flex items-center justify-between gap-2 px-4 py-3 rounded-full bg-light-surface border-2 border-light-outline-variant shadow-sm">
+          <div class="journey-panel flex-1 min-w-0 flex items-center justify-between gap-2 px-4 py-3 rounded-full bg-light-surface border-2 border-light-outline-variant shadow-sm">
             <span class="font-body text-sm sm:text-base font-bold text-light-on-surface-variant">Ngày ${day} • Thử thách phía trước</span>
             <span class="sprite-icon sp-star w-6 h-6 opacity-50" aria-hidden="true"></span>
           </div>
@@ -752,12 +580,10 @@ function openTrophyDetailModal(habitId, rewardId = '', options = {}) {
 
   $('trophy-detail-timeline').innerHTML = `
     <!-- Superhero Kid + Starting Parchment Banner (Stitch Screen 3 Exact) -->
-    <section class="relative pt-14">
-      <div class="absolute top-0 left-3 w-24 h-24 rounded-xl overflow-hidden border-4 border-light-surface-bright shadow-lg z-10 bg-light-secondary-container animate-float">
-        <img src="./assets/kid.webp" alt="Siêu nhân nhí" class="w-full h-full object-cover object-top" />
-      </div>
+    <section class="journey-origin">
+      <img src="./assets/adventure-mascot.webp" width="640" height="592" alt="" class="journey-mascot" />
 
-      <div class="relative z-20 flex items-center gap-gutter-md p-gutter-md rounded-xl bg-parchment-warm border-2 border-wood-brown shadow-lg">
+      <div class="journey-start relative z-20 flex items-center gap-gutter-md p-gutter-md rounded-xl bg-parchment-warm border-2 border-wood-brown shadow-lg">
         <span class="sprite-icon sp-star w-12 h-12 shrink-0 animate-twinkle drop-shadow" aria-hidden="true"></span>
         <div class="flex flex-col gap-0.5">
           <h3 class="font-headline text-xl text-light-primary leading-tight">ĐIỂM XUẤT PHÁT</h3>
@@ -774,28 +600,28 @@ function openTrophyDetailModal(habitId, rewardId = '', options = {}) {
       ${stagesHtml.join('')}
     </main>
 
-    <!-- Bottom Treasure Destination Card (Removed chevron icon!) -->
-    <section class="relative pt-gutter-md">
-      <div class="absolute top-0 left-1/2 -translate-x-1/2 z-20 px-gutter-lg py-gutter-xs rounded-full bg-treasure-purple-dark text-light-on-primary shadow-md border-2 border-light-surface-bright whitespace-nowrap">
-        <span class="font-label text-sm font-extrabold">ĐÍCH ĐẾN KHO BÁU</span>
-      </div>
+    <!-- Treasure destination -->
+    <section class="journey-destination">
+      <h3 class="journey-destination-title">Đích đến kho báu</h3>
 
       <div
         data-action="preview-treasure-reward"
         data-title="${escapeHtml(title)}"
         data-reward="${escapeHtml(stripEmojis(rewardText || 'Phần thưởng đặc biệt'))}"
         data-days="${targetDays}"
-        class="flex items-center gap-4 p-4 pt-6 rounded-xl bg-parchment-warm border-2 border-star-gold shadow-lg hover:shadow-xl transition-shadow cursor-pointer"
+        data-progress="${Math.min(targetDays, rawStreak || 0)}"
+        data-complete="${Boolean(rewardItem || (habit && isHabitCompleted(habit)))}"
+        class="journey-reward flex items-center gap-3 p-3 pt-6 rounded-xl bg-parchment-warm border-2 border-star-gold shadow-lg hover:shadow-xl transition-shadow cursor-pointer"
       >
         <div class="w-16 h-16 flex-shrink-0 flex items-center justify-center animate-float">
-          <span class="sprite-icon sp-chest w-16 h-16 drop-shadow-md" aria-hidden="true"></span>
+          <img src="./assets/adventure-chest.webp" width="462" height="480" alt="" class="w-full h-full object-contain drop-shadow-md" />
         </div>
         <div class="flex-1 flex flex-col gap-1 min-w-0">
           <h3 class="font-headline text-xl sm:text-2xl text-treasure-purple-dark leading-tight">
             ${escapeHtml(stripEmojis(rewardText || 'Phần thưởng đặc biệt'))}
           </h3>
           <p class="font-body text-sm font-bold text-light-on-surface-variant text-pretty">
-            ${rewardItem ? `Đã nhận lúc ${formatTimestamp(rewardItem.claimedAt)}` : 'Chạm để xem màn hình phần thưởng'}
+            Chạm để xem kho báu
           </p>
         </div>
       </div>
@@ -814,8 +640,8 @@ function openTrophyDetailModal(habitId, rewardId = '', options = {}) {
             <p class="font-body text-sm font-bold text-light-on-surface-variant">
               ${
                 habit.forceCompleted
-                  ? `Ba mẹ đã duyệt hoàn thành đặc cách (${habit.currentStreak || 0}/${habit.targetDays} ngày). Bé có thể bấm Nhận quà ngay!`
-                  : `Sau khi xem chi tiết các ngày và ảnh check-in ở trên, ba mẹ có muốn đánh dấu nhiệm vụ này vẫn hoàn thành (${habit.currentStreak || 0}/${habit.targetDays}) để bé nhận quà không?`
+                  ? `Ba mẹ đã duyệt hoàn thành đặc cách (${habit.currentStreak || 0}/${habit.targetDays} ngày). Nhiệm vụ đã chuyển sang Thành tích.`
+                  : `Sau khi xem chi tiết các ngày và ảnh check-in ở trên, ba mẹ có muốn đánh dấu nhiệm vụ này vẫn hoàn thành (${habit.currentStreak || 0}/${habit.targetDays}) không?`
               }
             </p>
             ${
@@ -880,7 +706,6 @@ async function renderParentView() {
   } else {
     badge.classList.add('hidden');
   }
-  $('filter-pending-count').textContent = pendingLogs.length;
 
   const isReview = state.parentTab === 'review';
   const isManage = state.parentTab === 'manage';
@@ -890,14 +715,9 @@ async function renderParentView() {
   $('parent-tab-manage').classList.toggle('hidden', !isManage);
   $('parent-tab-storage').classList.toggle('hidden', !isStorage);
 
-  const activeTabClass =
-    'flex items-center justify-center gap-gutter-xs py-gutter-sm px-gutter-xs rounded-full bg-treasure-purple-dark text-light-on-primary shadow-sm whitespace-nowrap transition';
-  const inactiveTabClass =
-    'flex items-center justify-center gap-gutter-xs py-gutter-sm px-gutter-xs rounded-full text-light-on-surface hover:bg-light-surface-container transition-colors whitespace-nowrap';
-
-  $('tab-review-btn').className = isReview ? activeTabClass : inactiveTabClass;
-  $('tab-manage-btn').className = isManage ? activeTabClass : inactiveTabClass;
-  $('tab-storage-btn').className = isStorage ? activeTabClass : inactiveTabClass;
+  $('tab-review-btn').setAttribute('aria-selected', String(isReview));
+  $('tab-manage-btn').setAttribute('aria-selected', String(isManage));
+  $('tab-storage-btn').setAttribute('aria-selected', String(isStorage));
 
   if (isReview) {
     renderParentReviewTab(pendingLogs);
@@ -909,22 +729,10 @@ async function renderParentView() {
 }
 
 function renderParentReviewTab(pendingLogs) {
-  const isPendingFilter = state.reviewFilter === 'pending';
-  const activeChip =
-    'inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-secondary-container border-2 border-treasure-purple text-treasure-purple-dark shadow-sm';
-  const inactiveChip =
-    'inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface border-2 border-light-outline-variant text-light-on-surface-variant shadow-sm hover:border-star-gold transition-colors';
-
-  $('filter-pending-btn').className = isPendingFilter ? activeChip : inactiveChip;
-  $('filter-week-btn').className = !isPendingFilter ? activeChip : inactiveChip;
-
-  const weekAgo = Date.now() - 7 * 86400000;
-  const list = isPendingFilter ? pendingLogs : state.logs.filter((l) => l.timestamp >= weekAgo);
-
   const container = $('parent-logs-list');
   const emptyEl = $('parent-logs-empty');
 
-  if (list.length === 0) {
+  if (pendingLogs.length === 0) {
     container.innerHTML = '';
     emptyEl.classList.remove('hidden');
     return;
@@ -933,7 +741,7 @@ function renderParentReviewTab(pendingLogs) {
 
   const habitMap = new Map(state.habits.map((h) => [h.id, h]));
 
-  container.innerHTML = list
+  container.innerHTML = pendingLogs
     .map((log) => {
       const habit = habitMap.get(log.habitId) || { title: 'Nhiệm vụ đã xóa', icon: '🏆', currentStreak: 0, targetDays: 7 };
 
@@ -957,9 +765,7 @@ function renderParentReviewTab(pendingLogs) {
              <span class="font-label text-label-sm text-light-on-surface-variant">Không ảnh</span>
            </div>`;
 
-      const statusOrActions =
-        log.status === 'pending'
-          ? `
+      const reviewActions = `
             <div class="grid grid-cols-2 gap-gutter-sm mt-1">
               <button
                 type="button"
@@ -980,20 +786,7 @@ function renderParentReviewTab(pendingLogs) {
                 <span>Chưa đạt</span>
               </button>
             </div>
-          `
-          : log.status === 'approved'
-          ? `
-            <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-0.5 rounded-full bg-quest-green text-light-on-tertiary w-fit shadow-sm">
-              <span class="ui-sprite ui-check w-4 h-4" aria-hidden="true"></span>
-              <span class="font-label text-label-sm">Đã duyệt</span>
-            </span>
-          `
-          : `
-            <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-0.5 rounded-full bg-light-error-container text-light-on-error-container w-fit shadow-sm">
-              <span class="ui-sprite ui-cross w-4 h-4" aria-hidden="true"></span>
-              <span class="font-label text-label-sm">Chưa đạt</span>
-            </span>
-          `;
+      `;
 
       return `
         <article class="flex flex-col gap-gutter-sm p-gutter-md rounded-lg bg-light-surface border-2 ${
@@ -1012,10 +805,9 @@ function renderParentReviewTab(pendingLogs) {
               <p class="font-body text-body-sm text-light-on-surface-variant tabular-nums">
                 Chuỗi hiện tại: ${habit.currentStreak}/${habit.targetDays} ngày
               </p>
-              ${log.status !== 'pending' ? statusOrActions : ''}
             </div>
           </div>
-          ${log.status === 'pending' ? statusOrActions : ''}
+          ${reviewActions}
         </article>
       `;
     })
@@ -1026,107 +818,59 @@ function renderParentManageTab() {
   const container = $('parent-habits-list');
   if (state.habits.length === 0) {
     container.innerHTML = `
-      <div class="p-8 text-center rounded-xl bg-light-surface border-2 border-light-outline-variant shadow-md font-body text-body-md text-light-on-surface-variant">
-        Chưa có nhiệm vụ nào. Bấm "+ Thêm nhiệm vụ" để tạo mới!
+      <div class="home-empty parent-habits-empty">
+        <span class="ui-sprite ui-rocket w-11 h-11" aria-hidden="true"></span>
+        <p class="font-title text-title-md">Chưa có nhiệm vụ nào</p>
+        <p>Tạo nhiệm vụ đầu tiên cho bé bằng nút Thêm nhiệm vụ.</p>
       </div>
     `;
     return;
   }
 
-  container.innerHTML = state.habits
-    .map((h) => {
-      const pct = Math.min(100, Math.round(((h.currentStreak || 0) / h.targetDays) * 100));
-      return `
-        <article class="flex flex-col justify-between gap-gutter-sm p-gutter-sm rounded-lg bg-light-surface border-2 border-star-gold shadow-md h-full">
-          <div class="flex items-center justify-between gap-gutter-sm">
-            <div class="flex items-center gap-gutter-sm flex-1 min-w-0">
-              <div class="w-12 h-12 flex-shrink-0 rounded-md overflow-hidden border border-light-outline-variant bg-light-secondary-container flex items-center justify-center">
-                ${renderHabitVisual(h.icon, 'w-full h-full object-cover', 'w-10 h-10')}
-              </div>
-              <div class="flex-1 min-w-0">
-                <h3 class="font-title text-title-md text-light-on-surface leading-tight">
-                  ${escapeHtml(h.title)}
-                </h3>
-                <div class="flex items-center gap-gutter-xs text-light-on-surface-variant mt-0.5">
-                  <span class="sprite-icon sp-chest w-4 h-4 shrink-0" aria-hidden="true"></span>
-                  <p class="font-body text-body-sm">Quà: ${escapeHtml(stripEmojis(h.reward))}</p>
-                </div>
-              </div>
-            </div>
-            <div class="flex items-center gap-2 flex-shrink-0">
-              <button
-                type="button"
-                data-action="edit-habit"
-                data-habit-id="${h.id}"
-                aria-label="Sửa nhiệm vụ"
-                class="w-9 h-9 bg-transparent flex items-center justify-center hover:scale-110 transition-transform"
-              >
-                <span class="ui-sprite ui-settings w-8 h-8 drop-shadow-sm" aria-hidden="true"></span>
-              </button>
-              <button
-                type="button"
-                data-action="delete-habit"
-                data-habit-id="${h.id}"
-                aria-label="Xóa nhiệm vụ"
-                class="w-9 h-9 bg-transparent flex items-center justify-center hover:scale-110 transition-transform"
-              >
-                <span class="ui-sprite ui-broom w-8 h-8 drop-shadow-sm" aria-hidden="true"></span>
-              </button>
-            </div>
-          </div>
+  container.innerHTML = state.habits.map((habit) => {
+    const days = habit.currentStreak || 0;
+    const progress = Math.min(100, Math.round(days / habit.targetDays * 100));
+    const ready = isHabitCompleted(habit);
+    const canUndo = habit.forceCompleted && days < habit.targetDays;
 
-          <div class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-md bg-light-surface-container-low border border-light-outline-variant mt-auto">
-            <div class="flex items-center gap-gutter-xs text-light-primary flex-shrink-0">
-              <span class="sprite-icon sp-flame w-4 h-4" aria-hidden="true"></span>
-              <span class="font-label text-label-sm tabular-nums">${h.currentStreak}/${h.targetDays} ngày</span>
-            </div>
-            <div class="flex-1 h-2 rounded-full bg-light-surface-container-high overflow-hidden">
-              <div class="h-full rounded-full bg-quest-green transition-all duration-500" style="width: ${Math.max(6, pct)}%"></div>
-            </div>
-            <span class="px-gutter-xs py-0.5 rounded-full bg-light-secondary-container text-treasure-purple-dark font-label text-label-sm tabular-nums">${pct}%</span>
+    return `
+      <article class="parent-habit-card">
+        <div class="parent-habit-heading">
+          <span class="home-mission-visual" aria-hidden="true">
+            ${renderHabitVisual(habit.icon, 'w-full h-full object-cover rounded-xl', 'home-mission-icon')}
+          </span>
+          <div class="home-mission-copy">
+            <h3>
+              <button type="button" class="home-mission-title parent-habit-open"
+                data-action="review-habit-detail" data-habit-id="${habit.id}">${escapeHtml(habit.title)}</button>
+            </h3>
+            <p class="home-mission-reward">
+              <span class="sprite-icon sp-chest" aria-hidden="true"></span>
+              <span>Quà: ${escapeHtml(stripEmojis(habit.reward))}</span>
+            </p>
           </div>
-
-          ${
-            (h.currentStreak || 0) < h.targetDays
-              ? h.forceCompleted
-                ? `
-                  <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-light-secondary-container/70 border border-treasure-purple/40">
-                    <span class="inline-flex items-center gap-1.5 font-label text-xs font-extrabold text-treasure-purple-dark">
-                      <span class="ui-sprite ui-check w-4 h-4" aria-hidden="true"></span>
-                      <span>Đã duyệt hoàn thành (${h.currentStreak}/${h.targetDays})</span>
-                    </span>
-                    <button
-                      type="button"
-                      data-action="undo-force-complete-habit"
-                      data-habit-id="${h.id}"
-                      class="px-2.5 py-1 rounded-full bg-light-surface text-light-on-surface-variant border border-light-outline-variant font-label text-xs font-bold hover:opacity-90 whitespace-nowrap"
-                    >
-                      Hoàn tác
-                    </button>
-                  </div>
-                `
-                : `
-                  <button
-                    type="button"
-                    data-action="review-habit-detail"
-                    data-habit-id="${h.id}"
-                    class="w-full inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-full bg-parchment-warm border-2 border-star-gold text-wood-brown font-label text-xs sm:text-sm font-extrabold hover:bg-star-gold/25 transition-colors"
-                  >
-                    <span class="sprite-icon sp-trophy w-4 h-4" aria-hidden="true"></span>
-                    <span>Xem chi tiết &amp; Đánh dấu hoàn thành (${h.currentStreak}/${h.targetDays})</span>
-                  </button>
-                `
-              : `
-                <div class="flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-full bg-parchment-warm border border-star-gold text-wood-brown font-label text-xs font-extrabold">
-                  <span class="sprite-icon sp-chest w-4 h-4" aria-hidden="true"></span>
-                  <span>Đã đủ mốc ${h.targetDays}/${h.targetDays} • Chờ bé nhận quà</span>
-                </div>
-              `
-          }
-        </article>
-      `;
-    })
-    .join('');
+          <div class="parent-habit-actions">
+            <button type="button" class="plain-control" data-action="edit-habit" data-habit-id="${habit.id}" aria-label="Sửa nhiệm vụ">
+              <span class="ui-sprite ui-settings w-7 h-7" aria-hidden="true"></span>
+            </button>
+            <button type="button" class="plain-control" data-action="delete-habit" data-habit-id="${habit.id}" aria-label="Xóa nhiệm vụ">
+              <span class="ui-sprite ui-broom w-7 h-7" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
+        <div class="home-mission-progress">
+          <span class="home-progress-track" aria-hidden="true"><span style="width: ${progress}%"></span></span>
+          <span class="home-progress-number">${days}/${habit.targetDays} ngày</span>
+        </div>
+        ${ready ? `<div class="parent-habit-footer">
+          <span class="status-ribbon status-ribbon-green">${canUndo ? 'Ba mẹ đã duyệt hoàn thành' : 'Đã hoàn thành'}</span>
+          ${canUndo
+            ? `<button type="button" class="parent-habit-link" data-action="undo-force-complete-habit" data-habit-id="${habit.id}">Hoàn tác duyệt</button>`
+            : ''}
+        </div>` : ''}
+      </article>
+    `;
+  }).join('');
 }
 
 async function renderParentStorageTab() {
@@ -1338,7 +1082,7 @@ async function createApprovedLogDirectly(habitId, photoBase64) {
     fireConfetti(reachedTarget);
     showToast(
       reachedTarget
-        ? 'Ba mẹ đã duyệt nhanh! Bé đủ mốc nhận quà rồi!'
+        ? 'Ba mẹ đã duyệt nhanh! Nhiệm vụ đã chuyển sang Thành tích.'
         : 'Ba mẹ đã duyệt nhanh! Chuỗi của bé tăng +1'
     );
     await refreshData();
@@ -1350,80 +1094,19 @@ async function createApprovedLogDirectly(habitId, photoBase64) {
 }
 
 // ==================== SCREEN 7: CHÚC MỪNG SIÊU NHÂN! ====================
-function openTreasureModal(habitId) {
-  const habit = state.habits.find((h) => h.id === habitId);
-  if (!habit) return;
-
-  const completedDays = Math.min(habit.targetDays, habit.currentStreak || 0);
-  const isEarlyApproved = Boolean(habit.forceCompleted) && completedDays < habit.targetDays;
-
-  state.activeTreasureHabitId = habitId;
-  $('treasure-habit-name').textContent = `${habit.title} • ${completedDays}/${habit.targetDays} ngày`;
-  $('treasure-banner-desc').textContent = isEarlyApproved
-    ? `Ba mẹ đã duyệt hoàn thành đặc cách (${completedDays}/${habit.targetDays} ngày)!`
-    : `Siêu nhân đã chinh phục trọn vẹn ${habit.targetDays} ngày!`;
-  $('treasure-days-stat').textContent = `${completedDays}/${habit.targetDays}`;
-  $('treasure-reward-text').textContent = stripEmojis(habit.reward);
-  $('reset-streak-btn').innerHTML = `
-    <span class="sprite-icon sp-chest w-6 h-6" aria-hidden="true"></span>
-    <span>Xác nhận đã nhận quà</span>
-  `;
-  $('treasure-modal').classList.remove('hidden');
-
-  SoundFX.fanfare();
-  fireConfetti(true);
-}
-
-function openTreasurePreview(title, reward, days) {
-  state.activeTreasureHabitId = null;
-  $('treasure-habit-name').textContent = `${title} • ${days} ngày`;
-  $('treasure-banner-desc').textContent = `Mục tiêu chinh phục trọn vẹn ${days} ngày!`;
-  $('treasure-days-stat').textContent = `${days}/${days}`;
+function openTreasurePreview({ title, reward, days, progress, complete }) {
+  const completed = complete === 'true';
+  $('treasure-habit-name').textContent = title;
+  $('treasure-banner-desc').textContent = completed ? 'Nhiệm vụ đã hoàn thành!' : 'Cùng bé chinh phục kho báu!';
+  $('treasure-days-stat').textContent = `${progress}/${days}`;
   $('treasure-reward-text').textContent = reward;
-  $('reset-streak-btn').innerHTML = `
-    <span class="sprite-icon sp-chest w-6 h-6" aria-hidden="true"></span>
-    <span>Quay lại bản đồ</span>
-  `;
   $('treasure-modal').classList.remove('hidden');
-
-  SoundFX.fanfare();
-  fireConfetti(true);
-}
-
-async function handleResetStreakAfterTreasure() {
-  if (!state.activeTreasureHabitId) {
-    $('treasure-modal').classList.add('hidden');
+  if (completed) {
+    SoundFX.fanfare();
+    fireConfetti(true);
+  } else {
     SoundFX.ting();
-    return;
   }
-
-  const habit = state.habits.find((h) => h.id === state.activeTreasureHabitId);
-  if (habit) {
-    const completedDays = Math.min(habit.targetDays, habit.currentStreak || 0);
-    const earlyApproved = Boolean(habit.forceCompleted) && completedDays < habit.targetDays;
-    const claimed = (await HabitDB.getSetting('claimedRewards')) || [];
-    claimed.unshift({
-      id: `reward_${Date.now()}`,
-      habitId: habit.id,
-      title: habit.title,
-      icon: habit.icon,
-      reward: habit.reward,
-      completedDays,
-      targetDays: habit.targetDays,
-      earlyApproved,
-      claimedAt: Date.now(),
-    });
-    await HabitDB.setSetting('claimedRewards', claimed);
-
-    habit.currentStreak = 0;
-    habit.forceCompleted = false;
-    await HabitDB.saveHabit(habit);
-  }
-  state.activeTreasureHabitId = null;
-  $('treasure-modal').classList.add('hidden');
-  SoundFX.success();
-  showToast('Đã nhận quà và lưu vào Bảng Thành Tích!');
-  await refreshData();
 }
 
 // ==================== PARENTAL GATE & PARENT ACTIONS ====================
@@ -1465,7 +1148,6 @@ async function verifyParentalGate() {
     }
     state.mode = 'parent';
     state.parentTab = 'review';
-    state.reviewFilter = 'pending';
     refreshData();
   } else {
     SoundFX.boop();
@@ -1519,11 +1201,9 @@ function renderHabitFormPickers() {
     <button
       type="button"
       data-pick-icon="${icon}"
-      class="h-12 rounded-md border-2 overflow-hidden flex items-center justify-center transition ${
-        state.formIcon === icon
-          ? 'bg-parchment-warm border-treasure-purple-dark scale-105 shadow-sm'
-          : 'bg-light-surface-bright border-light-outline-variant'
-      }"
+      aria-label="${icon}"
+      aria-pressed="${state.formIcon === icon}"
+      class="counter-pill habit-icon-option"
     >
       ${renderHabitVisual(icon, 'w-full h-full object-cover', 'w-9 h-9')}
     </button>
@@ -1569,7 +1249,9 @@ function openHabitFormModal(habit = null) {
     state.formTargetDays = 7;
   }
   renderHabitFormPickers();
-  $('habit-form-modal').classList.remove('hidden');
+  const formScreen = $('habit-form-modal');
+  formScreen.classList.remove('hidden');
+  formScreen.scrollTop = 0;
 }
 
 async function handleHabitFormSubmit(event) {
@@ -1644,44 +1326,18 @@ function bindEvents() {
 
   // Kid Home Mission List
   $('kid-habits-list').addEventListener('click', (e) => {
-    const btn = e.target.closest('button[data-action]');
-    if (btn) {
-      if (btn.dataset.action === 'complete-habit') handleCompleteHabitClick(btn.dataset.habitId, btn);
-      if (btn.dataset.action === 'open-treasure') openTreasureModal(btn.dataset.habitId);
-      return;
-    }
-    const detailTrigger = e.target.closest('[data-action="view-trophy-detail"]');
-    if (detailTrigger) {
-      openTrophyDetailModal(detailTrigger.dataset.habitId);
-    }
+    const button = e.target.closest('button[data-action]');
+    if (!button) return;
+    if (button.dataset.action === 'complete-habit') handleCompleteHabitClick(button.dataset.habitId, button);
+    if (button.dataset.action === 'view-trophy-detail') openTrophyDetailModal(button.dataset.habitId);
   });
 
-  // Kid Trophy List & Bottom Banner Claim CTA
   $('trophy-completed-list').addEventListener('click', (e) => {
-    const btn = e.target.closest('button[data-action]');
-    if (btn) {
-      if (btn.dataset.action === 'open-treasure') openTreasureModal(btn.dataset.habitId);
-      if (btn.dataset.action === 'complete-habit') handleCompleteHabitClick(btn.dataset.habitId, btn);
-      return;
-    }
-    const detailTrigger = e.target.closest('[data-action="view-trophy-detail"]');
-    if (detailTrigger) {
-      openTrophyDetailModal(detailTrigger.dataset.habitId, detailTrigger.dataset.rewardId || '');
-    }
+    const button = e.target.closest('button[data-action]');
+    if (!button) return;
+    const { action, habitId, rewardId } = button.dataset;
+    if (action === 'view-trophy-detail') openTrophyDetailModal(habitId, rewardId);
   });
-
-  // Rewards Showcase clicks (optional safe check)
-  if ($('rewards-showcase-list')) {
-    $('rewards-showcase-list').addEventListener('click', (e) => {
-      const card = e.target.closest('article[data-action]');
-      if (!card) return;
-      if (card.dataset.action === 'open-treasure') {
-        openTreasureModal(card.dataset.habitId);
-      } else {
-        openTreasurePreview(card.dataset.title || '', card.dataset.reward || '', card.dataset.days || '7');
-      }
-    });
-  }
 
   // Journey Detail Screen (Screen 3)
   $('close-trophy-detail-btn').addEventListener('click', () => $('trophy-detail-modal').classList.add('hidden'));
@@ -1737,7 +1393,7 @@ function bindEvents() {
         await HabitDB.saveHabit(habit);
         $('trophy-detail-modal').classList.add('hidden');
         SoundFX.success();
-        showToast(`Đã đánh dấu hoàn thành (${habit.currentStreak}/${habit.targetDays})! Bé có thể nhận quà ngay.`);
+        showToast(`Đã đánh dấu hoàn thành (${habit.currentStreak}/${habit.targetDays})! Nhiệm vụ đã chuyển sang Thành tích.`);
         await refreshData();
         return;
       }
@@ -1754,13 +1410,7 @@ function bindEvents() {
       }
     }
     const rewardCard = e.target.closest('[data-action="preview-treasure-reward"]');
-    if (rewardCard) {
-      openTreasurePreview(
-        rewardCard.dataset.title || '',
-        rewardCard.dataset.reward || '',
-        rewardCard.dataset.days || '7'
-      );
-    }
+    if (rewardCard) openTreasurePreview(rewardCard.dataset);
   });
 
   // Live Camera Modal (Screen 8)
@@ -1825,10 +1475,8 @@ function bindEvents() {
   });
 
   // Treasure Celebration Screen (Screen 7)
-  $('reset-streak-btn').addEventListener('click', handleResetStreakAfterTreasure);
   $('close-treasure-back-btn').addEventListener('click', () => {
     $('treasure-modal').classList.add('hidden');
-    state.activeTreasureHabitId = null;
   });
   if ($('treasure-chest-stage')) {
     $('treasure-chest-stage').addEventListener('click', (e) => {
@@ -1881,15 +1529,6 @@ function bindEvents() {
   $('tab-storage-btn').addEventListener('click', () => {
     SoundFX.ting();
     state.parentTab = 'storage';
-    renderParentView();
-  });
-
-  $('filter-pending-btn').addEventListener('click', () => {
-    state.reviewFilter = 'pending';
-    renderParentView();
-  });
-  $('filter-week-btn').addEventListener('click', () => {
-    state.reviewFilter = 'week';
     renderParentView();
   });
 
@@ -2001,11 +1640,10 @@ function bindEvents() {
 // ==================== INITIAL FULLSCREEN LOADING & BOOTSTRAP ====================
 function preloadCriticalAssets() {
   const urls = [
-    './assets/bg-sky.webp',
-    './assets/kid.webp',
-    './assets/parent.webp',
-    './assets/icons-sprite.webp',
-    './assets/ui-sprite.webp',
+    './assets/adventure-landscape.webp',
+    './assets/adventure-mascot.webp',
+    './assets/adventure-plank.webp',
+    './assets/adventure-sprite.webp',
   ];
   const loaders = urls.map(
     (src) =>
@@ -2037,7 +1675,7 @@ function hideAppLoadingScreen() {
   }, 400);
 }
 
-// ==================== PWA SERVICE WORKER & HOME SCREEN INSTALL ====================
+// ==================== PWA SERVICE WORKER ====================
 function initPwaSupport() {
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
@@ -2047,66 +1685,7 @@ function initPwaSupport() {
     });
   }
 
-  const banner = $('pwa-install-banner');
-  const installBtn = $('pwa-install-btn');
-  const dismissBtn = $('pwa-dismiss-btn');
-  const iosModal = $('ios-install-modal');
-  if (!banner || !installBtn) return;
-
-  const isStandalone =
-    window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-  if (isStandalone || localStorage.getItem('pwa_install_dismissed') === '1') return;
-
-  let deferredPrompt = null;
-  const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
-
-  // Android Chrome / Desktop Chrome & Edge native install prompt
-  window.addEventListener('beforeinstallprompt', (e) => {
-    e.preventDefault();
-    deferredPrompt = e;
-    installBtn.textContent = 'Cài ngay';
-    banner.classList.remove('hidden');
-  });
-
-  // iOS Safari fallback guide
-  if (isIos) {
-    installBtn.textContent = 'Cách lưu';
-    banner.classList.remove('hidden');
-  }
-
-  installBtn.addEventListener('click', async () => {
-    SoundFX.ting();
-    if (deferredPrompt) {
-      deferredPrompt.prompt();
-      const { outcome } = await deferredPrompt.userChoice;
-      deferredPrompt = null;
-      if (outcome === 'accepted') {
-        banner.classList.add('hidden');
-      }
-    } else if (isIos && iosModal) {
-      iosModal.classList.remove('hidden');
-    }
-  });
-
-  if (dismissBtn) {
-    dismissBtn.addEventListener('click', () => {
-      SoundFX.ting();
-      banner.classList.add('hidden');
-      localStorage.setItem('pwa_install_dismissed', '1');
-    });
-  }
-
-  const closeIos = () => iosModal && iosModal.classList.add('hidden');
-  if ($('close-ios-install-btn')) $('close-ios-install-btn').addEventListener('click', closeIos);
-  if ($('ios-install-done-btn')) $('ios-install-done-btn').addEventListener('click', closeIos);
-  if (iosModal) {
-    iosModal.addEventListener('click', (e) => {
-      if (e.target === iosModal) closeIos();
-    });
-  }
-
   window.addEventListener('appinstalled', () => {
-    banner.classList.add('hidden');
     SoundFX.success();
     showToast('Đã lưu Bé Chăm Ngoan ra màn hình chính!');
   });

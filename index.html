@@ -155,7 +155,7 @@
     aria-label="Đang tải ứng dụng"
   >
     <div style="width:104px;height:104px;border-radius:26px;overflow:hidden;border:4px solid #FFFFFF;box-shadow:0 12px 28px rgba(59,130,214,0.2);background:#E3F2FF;animation:loaderBounce 1.4s ease-in-out infinite;">
-      <img src="./assets/kid.webp" alt="Bé Chăm Ngoan" style="width:100%;height:100%;object-fit:cover;object-position:top;" />
+      <img src="./assets/icon-192.png" alt="Bé Chăm Ngoan" style="width:100%;height:100%;object-fit:cover;object-position:top;" />
     </div>
     <div style="text-align:center;">
       <div style="font-family:'Baloo 2',system-ui,sans-serif;font-size:30px;font-weight:800;color:#FFFFFF;-webkit-text-stroke:5px #3B82D6;paint-order:stroke fill;text-shadow:0 4px 0 #2661AD;line-height:1.2;">
@@ -178,62 +178,32 @@
   <!-- ==================== SCREENS 1 & 2: KID VIEW (Nhiệm Vụ, Thành Tích) ==================== -->
   <div id="kid-view" class="relative w-full max-w-[920px] min-h-screen flex flex-col overflow-x-clip shadow-2xl bg-light-background">
 
-    <!-- Scenic Sky & Meadow Backdrop -->
-    <div class="fixed inset-0 pointer-events-none z-0 bg-cover bg-center modal-fixed-bg" style="background-image: url('./assets/bg-sky.webp');" aria-hidden="true"></div>
+    <div class="kid-landscape" aria-hidden="true"></div>
 
-    <!-- Main Scrollable Content (Compact bottom padding) -->
-    <div class="relative z-10 flex flex-col gap-3.5 px-3.5 sm:px-6 pt-3.5 pb-4">
-
-      <!-- Top Hero Header (Single-line title, responsive stats pill with zero overflow) -->
-      <header class="flex items-center justify-between gap-2.5 sm:gap-4">
-        <!-- Superhero Avatar + Level Pill -->
-        <div class="relative flex-shrink-0 flex flex-col items-center animate-float">
-          <div class="w-20 h-20 sm:w-28 sm:h-28 rounded-xl overflow-hidden border-4 border-light-surface-bright shadow-lg bg-light-secondary-container">
-            <img src="./assets/kid.webp" alt="Siêu nhân nhí" class="w-full h-full object-cover object-top" />
-          </div>
-          <div class="-mt-3 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-treasure-purple-dark text-light-on-primary border-2 border-star-gold shadow-md">
-            <span class="sprite-icon sp-star w-3.5 h-3.5 sm:w-4 sm:h-4 animate-twinkle" aria-hidden="true"></span>
-            <span id="kid-level-text" class="font-label text-xs sm:text-sm font-extrabold whitespace-nowrap">Lv. 1</span>
+    <div class="kid-dashboard">
+      <header class="kid-masthead">
+        <div class="kid-mascot">
+          <img src="./assets/adventure-mascot.webp" width="640" height="592" alt="" fetchpriority="high" />
+          <div class="kid-level">
+            <span class="sprite-icon sp-star" aria-hidden="true"></span>
+            <span id="kid-level-text">Lv. 1</span>
           </div>
         </div>
-
-        <!-- Title, Settings Button & Stats Pill -->
-        <div class="flex-1 min-w-0 flex flex-col gap-2">
-          <div class="flex items-center justify-between gap-1.5">
-            <div class="flex items-center min-w-0 flex-1">
-              <h1 id="kid-header-title" class="font-display text-[22px] min-[390px]:text-[25px] sm:text-[36px] text-light-on-secondary title-3d-blue leading-tight whitespace-nowrap">
-                Bé Chăm Ngoan
-              </h1>
-            </div>
-            <!-- Settings Icon Button (Transparent BG) -->
-            <button
-              id="top-settings-gear-btn"
-              type="button"
-              aria-label="Góc Ba Mẹ"
-              class="relative flex-shrink-0 inline-flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 bg-transparent hover:scale-105 active:scale-95 transition-transform duration-state-change"
-            >
-              <span class="ui-sprite ui-settings w-9 h-9 sm:w-10 sm:h-10 drop-shadow-md" aria-hidden="true"></span>
-              <span id="top-pending-dot" class="hidden absolute top-0 right-0 w-3.5 h-3.5 rounded-full bg-light-error ring-2 ring-white animate-pulse"></span>
-            </button>
-          </div>
-
-          <!-- Streak & Today Counter Pill (Fits small screens with zero overflow!) -->
-          <div class="flex items-center justify-between gap-1.5 sm:gap-3 px-2.5 sm:px-4 py-1.5 rounded-full bg-light-surface border-2 border-light-outline-variant shadow-sm w-full max-w-[380px]">
-            <div class="flex items-center gap-1 min-w-0">
-              <span class="sprite-icon sp-flame w-4 h-4 sm:w-6 sm:h-6 shrink-0" aria-hidden="true"></span>
-              <span class="font-label text-xs sm:text-base font-extrabold text-light-on-surface tabular-nums whitespace-nowrap"><span id="total-streaks">0</span> chuỗi</span>
-            </div>
-            <span class="w-px h-4 bg-light-outline-variant shrink-0" aria-hidden="true"></span>
-            <div class="flex items-center gap-1 min-w-0">
-              <span class="sprite-icon sp-star w-4 h-4 sm:w-6 sm:h-6 shrink-0" aria-hidden="true"></span>
-              <span class="font-label text-xs sm:text-base font-extrabold text-light-on-surface tabular-nums whitespace-nowrap"><span id="today-done-count">0/0</span> hôm nay</span>
-            </div>
+        <div class="kid-masthead-copy">
+          <h1 id="kid-header-title">Bé Chăm Ngoan</h1>
+          <div class="kid-counters">
+            <span><span class="sprite-icon sp-flame" aria-hidden="true"></span><strong id="total-streaks">0</strong> chuỗi</span>
+            <span><span class="sprite-icon sp-star" aria-hidden="true"></span><strong id="today-done-count">0/0</strong> hôm nay</span>
           </div>
         </div>
+        <button id="top-settings-gear-btn" class="kid-settings" type="button" aria-label="Góc Ba Mẹ">
+          <span class="ui-sprite ui-settings w-8 h-8" aria-hidden="true"></span>
+          <span id="top-pending-dot" class="hidden absolute top-0 right-0 w-3.5 h-3.5 rounded-full bg-light-error ring-2 ring-white"></span>
+        </button>
       </header>
 
-      <!-- Segmented 2-Tab Bar (Positioned ABOVE Thành Tích metrics strip!) -->
-      <div role="tablist" aria-label="Danh mục chính" class="grid grid-cols-2 gap-1.5 p-1.5 rounded-full bg-light-surface border-2 border-light-outline-variant shadow-md">
+      <!-- Kid navigation -->
+      <div role="tablist" aria-label="Danh mục chính" class="kid-tabs">
         <button
           id="top-tab-home"
           type="button"
@@ -254,6 +224,7 @@
         >
           <span class="sprite-icon sp-trophy w-6 h-6" aria-hidden="true"></span>
           <span class="font-label text-base font-extrabold whitespace-nowrap">Thành Tích</span>
+          <span id="tab-trophy-badge" class="hidden trophy-tab-badge" aria-hidden="true"></span>
         </button>
       </div>
 
@@ -284,96 +255,46 @@
 
       <!-- ==================== TAB A: NHIỆM VỤ (Screen 1) ==================== -->
       <main id="kid-home-tab" class="flex flex-col gap-gutter-md">
-        <!-- Hero Reward Banner Card -->
-        <section class="relative flex items-center gap-gutter-md p-gutter-md rounded-xl bg-parchment-warm/95 border-2 border-star-gold shadow-md">
-          <div class="w-20 h-20 flex-shrink-0 flex items-center justify-center animate-float">
-            <span class="sprite-icon sp-chest w-20 h-20 drop-shadow-md" aria-hidden="true"></span>
-          </div>
-          <div class="flex flex-col gap-gutter-xs pr-gutter-sm">
-            <h2 class="font-title text-title-md text-light-on-surface leading-snug text-balance">
-              Hoàn thành nhiệm vụ để nhận phần thưởng!
-            </h2>
-            <p class="font-body text-body-sm text-light-on-surface-variant text-pretty">
-              Cùng bé khám phá và học thật vui nhé!
-            </p>
-          </div>
-          <span class="sprite-icon sp-star w-7 h-7 absolute -top-2 -right-2 drop-shadow animate-twinkle" aria-hidden="true"></span>
-        </section>
-
-        <!-- Section Header: Nhiệm vụ hôm nay (Removed "Còn X nhiệm vụ" badge) -->
-        <div class="flex items-center gap-2 pt-gutter-xs">
-          <span class="sprite-icon sp-star w-8 h-8 animate-twinkle" aria-hidden="true"></span>
-          <h2 class="font-headline text-2xl text-light-on-surface whitespace-nowrap">Nhiệm vụ hôm nay</h2>
-        </div>
+        <h2 class="home-sign">
+          <span class="sprite-icon sp-star" aria-hidden="true"></span>
+          Nhiệm vụ của bé
+          <span class="sprite-icon sp-star" aria-hidden="true"></span>
+        </h2>
 
         <!-- Mission List -->
         <section id="kid-habits-list" class="responsive-cards-grid" aria-label="Danh sách nhiệm vụ"></section>
 
-        <div id="kid-empty-state" class="hidden p-8 text-center rounded-xl bg-light-surface border-2 border-light-outline-variant shadow-md">
+        <div id="kid-empty-state" class="home-empty hidden p-8 text-center rounded-xl bg-light-surface border-2 border-light-outline-variant shadow-md">
           <span class="ui-sprite ui-party w-10 h-10 mb-2" aria-hidden="true"></span>
           <p class="font-title text-title-md text-light-on-surface">Chưa có nhiệm vụ nào!</p>
           <p class="font-body text-body-sm text-light-on-surface-variant mt-1">Nhờ ba mẹ vào Góc Ba Mẹ để thêm nhiệm vụ nhé.</p>
         </div>
 
-        <!-- Bottom Encouragement Banner -->
-        <section class="flex items-center justify-between gap-gutter-sm p-gutter-md rounded-xl bg-light-surface/95 border-2 border-star-gold shadow-sm">
-          <div class="w-14 h-14 flex-shrink-0 flex items-center justify-center animate-float">
-            <span class="sprite-icon sp-teddy w-14 h-14 drop-shadow-sm" aria-hidden="true"></span>
-          </div>
-          <p class="font-label text-sm font-extrabold text-light-on-surface text-center leading-snug text-pretty">
-            Hoàn thành nhiệm vụ, tích lũy sao và nhận quà nhé!
-          </p>
-          <div class="w-14 h-14 flex-shrink-0 flex items-center justify-center animate-float">
-            <span class="sprite-icon sp-chest w-14 h-14 drop-shadow-sm" aria-hidden="true"></span>
+        <div id="kid-all-done-state" class="home-empty hidden p-6 text-center">
+          <span class="ui-sprite ui-party w-10 h-10 mb-2" aria-hidden="true"></span>
+          <p class="font-title text-title-md">Bé đã xong các nhiệm vụ hôm nay!</p>
+          <p class="font-body text-body-sm mt-1">Mở Thành tích để xem những gì bé đã làm.</p>
+        </div>
+
+        <section class="home-reward-banner" aria-label="Kho báu">
+          <img src="./assets/adventure-chest.webp" width="462" height="480" alt="" />
+          <div>
+            <h2>Kho báu của bé</h2>
+            <p>Làm nhiệm vụ mỗi ngày để nhận quà.</p>
           </div>
         </section>
 
-        <!-- PWA Quick Install to Home Screen Banner (Shown only when installable & not yet installed) -->
-        <section
-          id="pwa-install-banner"
-          class="hidden flex items-center justify-between gap-2.5 p-3 rounded-xl bg-light-secondary-container/95 border-2 border-sky-blue/60 shadow-md"
-          aria-label="Lưu ứng dụng ra màn hình chính"
-        >
-          <div class="flex items-center gap-2.5 flex-1 min-w-0">
-            <img src="./assets/icon-192.png" alt="Bé Chăm Ngoan" class="w-11 h-11 rounded-xl border-2 border-white shadow-sm shrink-0" />
-            <div class="flex flex-col min-w-0">
-              <h3 class="font-title text-sm font-extrabold text-light-on-secondary-container leading-tight">
-                Lưu ra màn hình chính
-              </h3>
-              <p class="font-body text-xs font-bold text-light-on-secondary-container/80 leading-snug">
-                Mở nhanh như app, không cần gõ link!
-              </p>
-            </div>
-          </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <button
-              id="pwa-install-btn"
-              type="button"
-              class="px-3.5 py-2 rounded-full bg-quest-green text-white btn-3d-green font-label text-xs font-extrabold whitespace-nowrap"
-            >
-              Cài ngay
-            </button>
-            <button
-              id="pwa-dismiss-btn"
-              type="button"
-              aria-label="Ẩn gợi ý cài đặt"
-              class="w-8 h-8 bg-transparent flex items-center justify-center opacity-75 hover:opacity-100"
-            >
-              <span class="ui-sprite ui-cross w-5 h-5" aria-hidden="true"></span>
-            </button>
-          </div>
-        </section>
       </main>
 
       <!-- ==================== TAB B: BẢNG THÀNH TÍCH (Screen 2 — Removed "Nhiệm vụ của bé" header) ==================== -->
       <main id="kid-trophy-tab" class="hidden flex flex-col gap-gutter-md">
         <!-- Completed Mission Status List -->
-        <div id="trophy-completed-list" class="responsive-cards-grid"></div>
+        <div id="trophy-completed-list"></div>
 
         <div id="trophy-empty-state" class="hidden p-8 text-center rounded-xl bg-light-surface border-2 border-light-outline-variant shadow-md">
           <span class="sprite-icon sp-trophy w-10 h-10 mb-2" aria-hidden="true"></span>
-          <p class="font-title text-title-md text-light-on-surface">Chưa có thành tích nào!</p>
-          <p class="font-body text-body-sm text-light-on-surface-variant mt-1">Hoàn thành nhiệm vụ mỗi ngày để sưu tầm rương quà nhé!</p>
+          <p class="font-title text-title-md text-light-on-surface">Chưa có nhiệm vụ hoàn thành</p>
+          <p class="font-body text-body-sm text-light-on-surface-variant mt-1">Nhiệm vụ sẽ hiện ở đây khi bé hoàn thành đủ số ngày.</p>
         </div>
       </main>
 
@@ -384,64 +305,37 @@
   <div id="parent-view" class="hidden relative w-full max-w-[920px] min-h-screen flex flex-col overflow-x-clip shadow-2xl bg-light-background">
 
     <!-- Scenic Sky & Meadow Backdrop -->
-    <div class="fixed inset-0 pointer-events-none z-0 bg-cover bg-center modal-fixed-bg" style="background-image: url('./assets/bg-sky.webp');" aria-hidden="true"></div>
+    <div class="kid-landscape parent-landscape" aria-hidden="true"></div>
 
-    <!-- Shared Góc Ba Mẹ Header -->
-    <header class="relative z-10 flex items-center justify-between gap-gutter-sm px-page-margin sm:px-6 pt-gutter-lg pb-gutter-sm">
-      <div class="flex items-center gap-3 min-w-0">
-        <div class="w-16 h-16 flex-shrink-0 rounded-xl overflow-hidden border-3 border-light-surface-bright shadow-md bg-light-secondary-container animate-float">
-          <img src="./assets/parent.webp" alt="Ba Mẹ" class="w-full h-full object-cover" />
-        </div>
-        <h1 class="font-headline text-2xl sm:text-3xl text-light-on-secondary title-3d-purple leading-tight whitespace-nowrap">
-          Góc Ba Mẹ
-        </h1>
-      </div>
-
-      <button
-        id="exit-parent-btn"
-        type="button"
-        class="flex-shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-light-surface-bright text-treasure-purple-dark border-2 border-light-outline-variant shadow-md hover:scale-105 active:scale-95 transition-transform duration-state-change whitespace-nowrap"
-      >
-        <span class="ui-sprite ui-back w-6 h-6" aria-hidden="true"></span>
-        <span class="font-label text-sm sm:text-base font-extrabold">Về Góc Của Bé</span>
+    <header class="parent-header">
+      <button id="exit-parent-btn" type="button" class="plain-control" aria-label="Về Góc Của Bé">
+        <span class="ui-sprite ui-back w-8 h-8" aria-hidden="true"></span>
       </button>
+      <h1>Góc Ba Mẹ</h1>
     </header>
 
-    <!-- Shared Góc Ba Mẹ 3-Tab Bar -->
-    <div class="relative z-10 px-page-margin sm:px-6 pb-gutter-md">
-      <div role="tablist" aria-label="Quản lý Góc Ba Mẹ" class="grid grid-cols-3 gap-gutter-xs p-gutter-xs rounded-full bg-light-surface border-2 border-light-outline-variant shadow-md max-w-[540px]">
-        <button id="tab-review-btn" type="button" role="tab" class="flex items-center justify-center gap-gutter-xs py-gutter-sm px-gutter-xs rounded-full bg-treasure-purple-dark text-light-on-primary shadow-sm whitespace-nowrap">
-          <span class="ui-sprite ui-camera w-5 h-5" aria-hidden="true"></span>
-          <span class="font-label text-label-md">Duyệt Ảnh</span>
-          <span id="parent-pending-badge" class="hidden bg-star-gold text-light-on-surface text-label-sm font-label px-1.5 py-0.2 rounded-full">0</span>
+    <nav class="parent-navigation" aria-label="Góc Ba Mẹ">
+      <div role="tablist" aria-label="Quản lý Góc Ba Mẹ">
+        <button id="tab-review-btn" type="button" role="tab" aria-controls="parent-tab-review">
+          <span class="ui-sprite ui-camera parent-tab-icon" aria-hidden="true"></span>
+          <span>Duyệt ảnh</span>
+          <span id="parent-pending-badge" class="hidden">0</span>
         </button>
-        <button id="tab-manage-btn" type="button" role="tab" class="flex items-center justify-center gap-gutter-xs py-gutter-sm px-gutter-xs rounded-full text-light-on-surface hover:bg-light-surface-container transition-colors whitespace-nowrap">
-          <span class="ui-sprite ui-settings w-5 h-5" aria-hidden="true"></span>
-          <span class="font-label text-label-md">Quản Lý</span>
+        <button id="tab-manage-btn" type="button" role="tab" aria-controls="parent-tab-manage">
+          <span class="ui-sprite ui-rocket parent-tab-icon" aria-hidden="true"></span>
+          <span>Nhiệm vụ</span>
         </button>
-        <button id="tab-storage-btn" type="button" role="tab" class="flex items-center justify-center gap-gutter-xs py-gutter-sm px-gutter-xs rounded-full text-light-on-surface hover:bg-light-surface-container transition-colors whitespace-nowrap">
-          <span class="ui-sprite ui-save w-5 h-5" aria-hidden="true"></span>
-          <span class="font-label text-label-md">Bộ Nhớ</span>
+        <button id="tab-storage-btn" type="button" role="tab" aria-controls="parent-tab-storage">
+          <span class="ui-sprite ui-save parent-tab-icon" aria-hidden="true"></span>
+          <span>Bộ nhớ</span>
         </button>
       </div>
-    </div>
+    </nav>
 
-    <!-- Main Content -->
-    <main class="relative z-10 flex-1 flex flex-col gap-gutter-md px-page-margin sm:px-6 pb-5">
+    <main class="parent-content">
 
       <!-- TAB 1: DUYỆT ẢNH (Screen 4) -->
       <section id="parent-tab-review" class="flex flex-col gap-gutter-md">
-        <div class="flex items-center gap-gutter-sm flex-wrap">
-          <button id="filter-pending-btn" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-secondary-container border-2 border-treasure-purple text-treasure-purple-dark shadow-sm">
-            <span class="ui-sprite ui-hourglass w-5 h-5" aria-hidden="true"></span>
-            <span class="font-label text-label-md tabular-nums">Chờ duyệt (<span id="filter-pending-count">0</span>)</span>
-          </button>
-          <button id="filter-week-btn" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface border-2 border-light-outline-variant text-light-on-surface-variant shadow-sm">
-            <span class="ui-sprite ui-gallery w-5 h-5" aria-hidden="true"></span>
-            <span class="font-label text-label-md">Ảnh 7 ngày qua</span>
-          </button>
-        </div>
-
         <div id="parent-logs-list" class="responsive-cards-grid"></div>
 
         <div id="parent-logs-empty" class="hidden p-8 text-center rounded-xl bg-light-surface border-2 border-light-outline-variant shadow-md">
@@ -453,14 +347,13 @@
 
       <!-- TAB 2: QUẢN LÝ NHIỆM VỤ (Screen 5) -->
       <section id="parent-tab-manage" class="hidden flex flex-col gap-gutter-md">
-        <div class="flex items-center justify-between gap-gutter-sm flex-wrap">
-          <h2 class="font-headline text-headline-md text-light-on-surface">Quản Lý Nhiệm Vụ</h2>
+        <div class="flex justify-end">
           <button
             id="open-add-habit-btn"
             type="button"
             class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-quest-green text-light-on-tertiary btn-3d-green transition-transform duration-state-change whitespace-nowrap"
           >
-            <span class="font-display font-extrabold text-title-md leading-none">+</span>
+            <span class="ui-sprite ui-rocket w-5 h-5" aria-hidden="true"></span>
             <span class="font-label text-label-md">Thêm nhiệm vụ</span>
           </button>
         </div>
@@ -469,7 +362,7 @@
       </section>
 
       <!-- TAB 3: BỘ NHỚ (Screen 6) -->
-      <section id="parent-tab-storage" class="hidden flex flex-col gap-gutter-md max-w-[600px]">
+      <section id="parent-tab-storage" class="hidden flex flex-col gap-gutter-md">
         <!-- Storage Overview Card -->
         <div class="flex flex-col gap-gutter-md p-gutter-md rounded-xl bg-light-surface border-2 border-star-gold shadow-md">
           <div class="flex items-center gap-gutter-md">
@@ -505,17 +398,17 @@
 
           <!-- 3 Storage Metrics -->
           <div class="grid grid-cols-3 gap-gutter-sm items-stretch">
-            <div class="flex flex-col items-center justify-center p-gutter-sm rounded-lg bg-light-surface-container-low border border-light-outline-variant text-center h-full">
+            <div class="counter-pill storage-metric">
               <span id="storage-count-label" class="font-headline text-headline-md text-light-on-surface tabular-nums">0</span>
-              <span class="font-body text-body-sm text-light-on-surface-variant">Tổng số ảnh</span>
+              <span class="storage-metric-label">Tổng số ảnh</span>
             </div>
-            <div class="flex flex-col items-center justify-center p-gutter-sm rounded-lg bg-parchment-warm border border-star-gold text-center h-full">
+            <div class="counter-pill storage-metric">
               <span id="storage-pending-count" class="font-headline text-headline-md text-wood-brown tabular-nums">0</span>
-              <span class="font-body text-body-sm text-wood-brown">Chờ duyệt</span>
+              <span class="storage-metric-label">Chờ duyệt</span>
             </div>
-            <div class="flex flex-col items-center justify-center p-gutter-sm rounded-lg bg-light-error-container border border-light-outline-variant text-center h-full">
+            <div class="counter-pill storage-metric">
               <span id="storage-old-count" class="font-headline text-headline-md text-light-on-error-container tabular-nums">0</span>
-              <span class="font-body text-body-sm text-light-on-error-container">Cũ &gt; 30 ngày</span>
+              <span class="storage-metric-label">Cũ &gt; 30 ngày</span>
             </div>
           </div>
         </div>
@@ -531,7 +424,8 @@
               </div>
             </div>
             <button id="cleanup-old-photos-btn" type="button" class="flex-shrink-0 px-4 py-2 rounded-full bg-star-gold text-light-on-surface btn-3d-gold font-label text-sm font-extrabold whitespace-nowrap">
-              Dọn ngay
+              <span class="ui-sprite ui-broom w-5 h-5" aria-hidden="true"></span>
+              <span>Dọn ngay</span>
             </button>
           </div>
 
@@ -546,7 +440,8 @@
               </div>
             </div>
             <button id="cleanup-approved-photos-btn" type="button" class="flex-shrink-0 px-4 py-2 rounded-full bg-light-error-container text-light-on-error-container border border-light-outline-variant font-label text-sm font-extrabold hover:opacity-90 whitespace-nowrap">
-              Xóa ảnh
+              <span class="ui-sprite ui-broom w-5 h-5" aria-hidden="true"></span>
+              <span>Xóa ảnh</span>
             </button>
           </div>
         </div>
@@ -557,314 +452,111 @@
 
   <!-- ==================== FULLSCREEN FLOWS & MODALS ==================== -->
 
-  <!-- SCREEN 8: CHỤP ẢNH BẰNG CHỨNG (Live Camera — Fit Full 100dvh, Zero Scroll) -->
-  <div id="live-camera-modal" class="hidden fixed inset-0 z-50 h-[100dvh] overflow-hidden bg-light-background flex justify-center">
-    <div class="relative w-full max-w-[520px] h-full flex flex-col justify-between overflow-hidden bg-light-background">
-      <!-- Scenic Backdrop -->
-      <div class="absolute inset-0 pointer-events-none z-0">
-        <img src="./assets/bg-sky.webp" alt="" class="w-full h-full object-cover opacity-95" />
-      </div>
+  <div id="live-camera-modal" class="hidden adventure-flow" role="dialog" aria-modal="true" aria-labelledby="camera-title">
+    <div class="kid-landscape" aria-hidden="true"></div>
+    <div class="flow-layout">
+      <header class="flow-header">
+        <button id="close-camera-btn" type="button" class="plain-control" aria-label="Quay lại">
+          <span class="ui-sprite ui-back w-8 h-8" aria-hidden="true"></span>
+        </button>
+        <h2 id="camera-title" class="flow-title">Chụp ảnh nhiệm vụ</h2>
+      </header>
+      <p id="camera-habit-title" class="flow-caption"></p>
 
-      <div class="relative z-10 flex-1 min-h-0 flex flex-col justify-between gap-3 px-4 py-4">
-        <!-- Contextual Header -->
-        <header class="flex-shrink-0 flex flex-col items-center gap-2">
-          <div class="w-full flex items-center justify-between gap-2">
-            <button
-              id="close-camera-btn"
-              type="button"
-              aria-label="Quay lại"
-              class="inline-flex items-center justify-center w-10 h-10 bg-transparent hover:scale-105 transition-transform shrink-0"
-            >
-              <span class="ui-sprite ui-back w-9 h-9 drop-shadow-md" aria-hidden="true"></span>
-            </button>
-            <h2 class="font-headline text-xl sm:text-2xl text-light-on-secondary title-3d-blue bg-light-secondary/85 px-4 py-1 rounded-full shadow-md whitespace-nowrap">
-              Chụp ảnh bằng chứng
-            </h2>
-            <div class="w-10 h-10 flex items-center justify-center shrink-0">
-              <span class="ui-sprite ui-camera w-9 h-9 drop-shadow-md" aria-hidden="true"></span>
-            </div>
+      <div class="flow-photo-card">
+        <div class="flow-photo-window">
+          <video id="camera-video" autoplay playsinline muted></video>
+          <div id="camera-loading" class="flow-camera-loading">
+            <span class="ui-sprite ui-camera w-10 h-10" aria-hidden="true"></span>
+            <span>Đang mở máy ảnh…</span>
           </div>
-
-          <!-- Mission Pill -->
-          <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-light-surface border-2 border-star-gold shadow-md max-w-full">
-            <span class="sprite-icon sp-star w-5 h-5 shrink-0" aria-hidden="true"></span>
-            <span id="camera-habit-title" class="font-title text-sm sm:text-base font-extrabold text-light-on-surface truncate"></span>
-          </div>
-        </header>
-
-        <!-- Cute Camera Viewfinder Frame (Auto-fits remaining height with zero scroll) -->
-        <main class="relative flex-1 min-h-0 flex items-center justify-center py-1">
-          <div class="relative w-full max-w-[min(100%,54dvh)] aspect-square rounded-xl overflow-hidden border-4 border-light-surface-bright shadow-2xl bg-dark-surface flex flex-col items-center justify-center">
-            <video id="camera-video" autoplay playsinline muted class="w-full h-full object-cover"></video>
-            <div id="camera-loading" class="absolute inset-0 flex flex-col items-center justify-center bg-dark-surface text-white gap-2 font-title">
-              <span class="ui-sprite ui-camera w-10 h-10 animate-bounce" aria-hidden="true"></span>
-              <span>Đang mở máy ảnh...</span>
-            </div>
-
-            <!-- Viewfinder Corner Guides -->
-            <div class="absolute inset-4 border-2 border-dashed border-star-gold rounded-lg pointer-events-none"></div>
-
-            <!-- Flip Camera Button (Transparent BG) -->
-            <button
-              id="flip-camera-btn"
-              type="button"
-              aria-label="Đổi camera"
-              class="absolute bottom-3 right-3 w-11 h-11 bg-transparent flex items-center justify-center hover:scale-105 active:scale-95 transition-transform z-10"
-            >
-              <span class="ui-sprite ui-flip w-10 h-10 drop-shadow-lg" aria-hidden="true"></span>
-            </button>
-
-            <!-- Cute Helper Mascot Badge -->
-            <div class="absolute top-3 left-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-light-surface/95 border border-star-gold shadow-md animate-float pointer-events-none">
-              <span class="sprite-icon sp-star w-4 h-4" aria-hidden="true"></span>
-              <span class="font-label text-xs font-extrabold text-light-on-surface">Cười thật tươi nhé!</span>
-            </div>
-          </div>
-        </main>
-
-        <!-- Big Capture CTA -->
-        <footer class="flex-shrink-0">
-          <button
-            id="snap-photo-btn"
-            type="button"
-            class="w-full inline-flex items-center justify-center gap-2 py-3.5 px-6 rounded-full bg-quest-orange text-light-on-primary btn-3d-orange transition-transform duration-state-change"
-          >
-            <span class="ui-sprite ui-camera w-7 h-7" aria-hidden="true"></span>
-            <span class="font-label text-lg font-extrabold">CHỤP NGAY!</span>
+          <button id="flip-camera-btn" type="button" class="plain-control flow-flip" aria-label="Đổi camera">
+            <span class="ui-sprite ui-flip w-8 h-8" aria-hidden="true"></span>
           </button>
-        </footer>
-      </div>
-    </div>
-  </div>
-
-  <!-- PHOTO PREVIEW SCREEN (Fit Full 100dvh, Zero Scroll) -->
-  <div id="photo-preview-modal" class="hidden fixed inset-0 z-50 h-[100dvh] overflow-hidden bg-light-background flex justify-center">
-    <div class="relative w-full max-w-[520px] h-full flex flex-col justify-between overflow-hidden bg-light-background">
-      <div class="absolute inset-0 pointer-events-none z-0">
-        <img src="./assets/bg-sky.webp" alt="" class="w-full h-full object-cover opacity-95" />
-      </div>
-
-      <div class="relative z-10 flex-1 min-h-0 flex flex-col justify-between gap-3 px-4 py-4">
-        <header class="flex-shrink-0 flex flex-col items-center gap-2">
-          <div class="w-full flex items-center justify-between gap-2">
-            <button
-              id="close-preview-back-btn"
-              type="button"
-              aria-label="Quay lại"
-              class="inline-flex items-center justify-center w-10 h-10 bg-transparent shrink-0"
-            >
-              <span class="ui-sprite ui-back w-9 h-9 drop-shadow-md" aria-hidden="true"></span>
-            </button>
-            <h2 class="font-headline text-xl sm:text-2xl text-light-on-secondary title-3d-blue bg-light-secondary/85 px-4 py-1 rounded-full shadow-md whitespace-nowrap">
-              Ảnh đẹp quá bé ơi!
-            </h2>
-            <div class="w-10 shrink-0"></div>
-          </div>
-          <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-light-surface border-2 border-star-gold shadow-md max-w-full">
-            <span class="sprite-icon sp-star w-5 h-5 shrink-0" aria-hidden="true"></span>
-            <span id="preview-habit-title" class="font-title text-sm sm:text-base font-extrabold text-light-on-surface truncate"></span>
-          </div>
-        </header>
-
-        <main class="relative flex-1 min-h-0 flex items-center justify-center py-1">
-          <div class="relative w-full max-w-[min(100%,54dvh)] aspect-square p-2.5 rounded-xl bg-light-surface-bright border-4 border-star-gold shadow-2xl">
-            <img id="preview-image" src="" alt="Ảnh bằng chứng" class="w-full h-full object-cover rounded-lg bg-parchment-cream" />
-            <span class="sprite-icon sp-star w-9 h-9 absolute -top-3 -left-3 drop-shadow animate-twinkle" aria-hidden="true"></span>
-            <span class="sprite-icon sp-trophy w-9 h-9 absolute -top-3 -right-3 drop-shadow animate-twinkle" aria-hidden="true"></span>
-          </div>
-        </main>
-
-        <footer class="flex-shrink-0 flex flex-col gap-2">
-          <div class="grid grid-cols-12 gap-2.5">
-            <button
-              id="cancel-photo-btn"
-              type="button"
-              class="btn-3d col-span-5 inline-flex items-center justify-center gap-1 py-2.5 px-3 rounded-full bg-light-surface-bright text-light-on-surface border-2 border-light-outline-variant shadow-md font-label text-sm sm:text-base font-extrabold whitespace-nowrap"
-            >
-              <span class="ui-sprite ui-flip w-5 h-5" aria-hidden="true"></span>
-              <span>Chụp lại</span>
-            </button>
-            <button
-              id="submit-photo-btn"
-              type="button"
-              class="col-span-7 inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-full bg-quest-green text-light-on-tertiary btn-3d-green font-label text-sm sm:text-base font-extrabold whitespace-nowrap"
-            >
-              <span class="ui-sprite ui-rocket w-6 h-6" aria-hidden="true"></span>
-              <span>GỬI CHO BA MẸ</span>
-            </button>
-          </div>
-          <button
-            id="quick-approve-photo-btn"
-            type="button"
-            class="w-full inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-full bg-treasure-purple-dark text-white btn-3d-purple font-label text-sm font-extrabold whitespace-nowrap"
-          >
-            <span class="ui-sprite ui-check w-5 h-5" aria-hidden="true"></span>
-            <span>Ba mẹ duyệt nhanh ngay</span>
-          </button>
-        </footer>
-      </div>
-    </div>
-  </div>
-
-  <!-- SCREEN 7: CHÚC MỪNG SIÊU NHÂN! (Festive Pastel Celebration Stage — Fit Full 100dvh, Zero Scroll) -->
-  <div id="treasure-modal" class="hidden fixed inset-0 z-[60] h-[100dvh] overflow-hidden flex justify-center bg-[#5E47A8]">
-    <div class="relative w-full max-w-[520px] h-full flex flex-col justify-between overflow-hidden celebration-stage-bg shadow-2xl">
-      <!-- Layered Scenic + Magical Golden Radial Glow + Full-Stage Rotating Sunburst -->
-      <div class="absolute inset-0 pointer-events-none z-0 overflow-hidden" aria-hidden="true">
-        <img src="./assets/bg-sky.webp" alt="" class="w-full h-full object-cover opacity-35" />
-        <div class="absolute inset-0 bg-gradient-to-b from-[#66A6FF]/70 via-[#9B72F2]/65 to-[#FFB673]/55"></div>
-        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[150vmax] h-[150vmax] celebration-rays opacity-75"></div>
-        <div class="absolute top-[42%] left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 rounded-full bg-star-gold/35 blur-3xl animate-glow-pulse"></div>
-        <!-- Floating Celebration Sparkles -->
-        <span class="celebration-sparkle" style="left:12%;bottom:18%;animation-delay:0s;"></span>
-        <span class="celebration-sparkle" style="left:26%;bottom:10%;animation-delay:0.7s;"></span>
-        <span class="celebration-sparkle" style="left:48%;bottom:22%;animation-delay:1.3s;"></span>
-        <span class="celebration-sparkle" style="left:72%;bottom:14%;animation-delay:0.4s;"></span>
-        <span class="celebration-sparkle" style="left:86%;bottom:24%;animation-delay:1.1s;"></span>
-        <span class="celebration-sparkle" style="left:36%;bottom:6%;animation-delay:1.8s;"></span>
-        <span class="celebration-sparkle" style="left:64%;bottom:8%;animation-delay:2.2s;"></span>
-      </div>
-
-      <div class="relative z-10 flex-1 min-h-0 flex flex-col justify-between gap-2.5 px-4 py-3.5">
-        <!-- Contextual Top Header -->
-        <header class="flex-shrink-0 flex items-center justify-between gap-2">
-          <button
-            id="close-treasure-back-btn"
-            type="button"
-            aria-label="Quay lại"
-            class="flex-shrink-0 inline-flex items-center justify-center w-10 h-10 bg-transparent hover:scale-110 active:scale-95 transition-transform"
-          >
-            <span class="ui-sprite ui-back w-9 h-9 drop-shadow-lg" aria-hidden="true"></span>
-          </button>
-
-          <div class="flex-1 flex flex-col items-center text-center min-w-0">
-            <h2 class="font-display text-[24px] sm:text-[30px] text-white title-3d-gold leading-tight whitespace-nowrap animate-pop-in">
-              Chúc Mừng Siêu Nhân!
-            </h2>
-            <div class="mt-1 inline-flex items-center gap-1.5 px-3.5 py-0.5 rounded-full bg-white/20 backdrop-blur-sm border border-star-gold/80 shadow-md max-w-full">
-              <span class="sprite-icon sp-crown w-4 h-4 animate-twinkle shrink-0" aria-hidden="true"></span>
-              <span id="treasure-habit-name" class="font-label text-xs sm:text-sm font-extrabold text-white truncate"></span>
-            </div>
-          </div>
-
-          <div class="flex-shrink-0 w-10 h-10 flex items-center justify-center animate-twinkle">
-            <span class="sprite-icon sp-trophy w-9 h-9 drop-shadow-lg" aria-hidden="true"></span>
-          </div>
-        </header>
-
-        <!-- Hero Celebration Centerpiece (Interactive Chest + Kid Avatar + Floating Stars) -->
-        <main class="relative flex-1 min-h-0 flex flex-col items-center justify-center gap-2">
-          <!-- Kid Superhero Badge + Praise -->
-          <div class="flex items-center gap-2.5 px-3.5 py-2 rounded-full bg-light-surface/95 border-2 border-star-gold shadow-xl max-w-full animate-pop-in">
-            <div class="w-11 h-11 flex-shrink-0 rounded-full overflow-hidden border-2 border-star-gold shadow bg-light-secondary-container">
-              <img src="./assets/kid.webp" alt="Siêu nhân nhí" class="w-full h-full object-cover object-top" />
-            </div>
-            <div class="flex flex-col min-w-0 pr-1">
-              <span class="font-headline text-sm sm:text-base text-quest-orange leading-tight whitespace-nowrap">XUẤT SẮC QUÁ BÉ ƠI!</span>
-              <p id="treasure-banner-desc" class="font-body text-xs sm:text-sm font-bold text-light-on-surface leading-snug truncate">
-                Siêu nhân đã chinh phục trọn vẹn chuỗi ngày!
-              </p>
-            </div>
-          </div>
-
-          <!-- Interactive Glowing Treasure Chest Stage (Tap to burst stars!) -->
-          <button
-            id="treasure-chest-stage"
-            type="button"
-            aria-label="Chạm vào rương kho báu"
-            class="relative flex items-center justify-center w-44 h-40 sm:w-52 sm:h-48 flex-shrink min-h-0 cursor-pointer bg-transparent focus:outline-none group"
-          >
-            <!-- Glowing Golden Aura Ring -->
-            <div class="absolute inset-2 rounded-full bg-gradient-to-tr from-star-gold/55 via-white/40 to-quest-orange/45 blur-xl animate-glow-pulse pointer-events-none" aria-hidden="true"></div>
-            <div class="absolute inset-4 rounded-full border-2 border-dashed border-star-gold/80 animate-spin-slow pointer-events-none" aria-hidden="true"></div>
-
-            <!-- Orbiting 3D Celebration Sprites -->
-            <span class="sprite-icon sp-star w-8 h-8 absolute top-0 left-2 animate-twinkle drop-shadow-lg pointer-events-none" aria-hidden="true"></span>
-            <span class="sprite-icon sp-crown w-8 h-8 absolute -top-1 right-3 animate-float drop-shadow-lg pointer-events-none" aria-hidden="true"></span>
-            <span class="ui-sprite ui-party w-8 h-8 absolute bottom-2 left-0 animate-float drop-shadow-lg pointer-events-none" aria-hidden="true"></span>
-            <span class="sprite-icon sp-star w-7 h-7 absolute bottom-3 right-1 animate-twinkle drop-shadow-lg pointer-events-none" aria-hidden="true"></span>
-
-            <!-- Big 3D Treasure Chest -->
-            <div class="relative z-10 w-36 h-36 sm:w-44 sm:h-44 rounded-3xl overflow-hidden border-4 border-star-gold shadow-[0_12px_36px_rgba(251,191,36,0.55)] bg-gradient-to-b from-parchment-warm to-white flex items-center justify-center animate-chest-pop group-active:scale-90 transition-transform">
-              <span class="sprite-icon sp-chest w-32 h-32 sm:w-36 sm:h-36 drop-shadow-lg" aria-hidden="true"></span>
-              <div class="absolute inset-0 shimmer-overlay pointer-events-none"></div>
-            </div>
-          </button>
-
-          <!-- Grand 3D Reward Plaque (Unified Lavender Border Color) -->
-          <div class="relative w-full overflow-hidden flex flex-col items-center text-center gap-1.5 px-4 py-3 rounded-2xl border-2 border-treasure-purple reward-plaque text-white shadow-[0_10px_28px_rgba(98,60,194,0.35)] animate-pop-in">
-            <div class="absolute inset-0 shimmer-overlay pointer-events-none"></div>
-            <span class="relative z-10 inline-flex items-center gap-1 px-3 py-0.5 rounded-full bg-white/15 border border-treasure-purple font-label text-[11px] sm:text-xs font-extrabold text-white tracking-wide uppercase">
-              ★ Phần thưởng của bé ★
-            </span>
-            <div class="relative z-10 inline-flex items-center justify-center gap-2">
-              <span class="sprite-icon sp-chest w-7 h-7 animate-twinkle shrink-0" aria-hidden="true"></span>
-              <h3 id="treasure-reward-text" class="font-display text-2xl sm:text-3xl text-white drop-shadow-[0_3px_0_rgba(88,50,168,0.65)] leading-tight"></h3>
-            </div>
-            <p class="relative z-10 font-body text-xs font-bold text-white/90">
-              Chạm vào rương để bắn pháo hoa &amp; khoe với ba mẹ nhé!
-            </p>
-          </div>
-        </main>
-
-        <!-- Compact 2-Column Achievement Stats + Primary CTA -->
-        <div class="flex-shrink-0 flex flex-col gap-2.5">
-          <section aria-label="Thành tích đạt được" class="grid grid-cols-2 gap-2.5">
-            <article class="flex items-center justify-center gap-2.5 px-3 py-2 rounded-xl bg-white/95 border-2 border-star-gold/80 shadow-md">
-              <span class="ui-sprite ui-check w-8 h-8 shrink-0" aria-hidden="true"></span>
-              <div>
-                <h3 id="treasure-days-stat" class="font-headline text-xl sm:text-2xl text-light-tertiary tabular-nums leading-none">7/7</h3>
-                <p class="font-body text-xs font-bold text-light-on-surface-variant">Ngày hoàn thành</p>
-              </div>
-            </article>
-            <article class="flex items-center justify-center gap-2.5 px-3 py-2 rounded-xl bg-white/95 border-2 border-star-gold/80 shadow-md">
-              <span class="sprite-icon sp-trophy w-8 h-8 shrink-0" aria-hidden="true"></span>
-              <div>
-                <h3 class="font-headline text-xl sm:text-2xl text-wood-brown tabular-nums leading-none">+1</h3>
-                <p class="font-body text-xs font-bold text-light-on-surface-variant">Rương kho báu</p>
-              </div>
-            </article>
-          </section>
-
-          <footer>
-            <button
-              id="reset-streak-btn"
-              type="button"
-              class="relative overflow-hidden w-full inline-flex items-center justify-center gap-2 py-3.5 px-6 rounded-full bg-quest-green text-white btn-3d-green transition-transform duration-state-change font-label text-base sm:text-lg font-extrabold shadow-xl"
-            >
-              <span class="sprite-icon sp-chest w-6 h-6" aria-hidden="true"></span>
-              <span>Xác nhận đã nhận quà</span>
-            </button>
-          </footer>
         </div>
       </div>
+
+      <footer class="flow-actions">
+        <button id="snap-photo-btn" type="button">
+          <span class="ui-sprite ui-camera w-6 h-6" aria-hidden="true"></span>
+          Chụp ngay
+        </button>
+      </footer>
+    </div>
+  </div>
+
+  <div id="photo-preview-modal" class="hidden adventure-flow" role="dialog" aria-modal="true" aria-labelledby="photo-preview-title">
+    <div class="kid-landscape" aria-hidden="true"></div>
+    <div class="flow-layout">
+      <header class="flow-header">
+        <button id="close-preview-back-btn" type="button" class="plain-control" aria-label="Quay lại">
+          <span class="ui-sprite ui-back w-8 h-8" aria-hidden="true"></span>
+        </button>
+        <h2 id="photo-preview-title" class="flow-title">Xem lại ảnh</h2>
+      </header>
+      <p id="preview-habit-title" class="flow-caption"></p>
+
+      <div class="flow-photo-card">
+        <div class="flow-photo-window">
+          <img id="preview-image" alt="Ảnh bằng chứng" />
+        </div>
+      </div>
+
+      <footer class="flow-actions flow-photo-actions">
+        <button id="cancel-photo-btn" type="button">Chụp lại</button>
+        <button id="submit-photo-btn" type="button">Gửi ba mẹ</button>
+        <button id="quick-approve-photo-btn" type="button" class="flow-wide">Ba mẹ duyệt nhanh</button>
+      </footer>
+    </div>
+  </div>
+
+  <div id="treasure-modal" class="hidden adventure-flow" role="dialog" aria-modal="true" aria-labelledby="treasure-title">
+    <div class="kid-landscape" aria-hidden="true"></div>
+    <div class="flow-layout">
+      <header class="flow-header">
+        <button id="close-treasure-back-btn" type="button" class="plain-control" aria-label="Quay lại">
+          <span class="ui-sprite ui-back w-8 h-8" aria-hidden="true"></span>
+        </button>
+        <h2 id="treasure-title" class="flow-title">Kho báu của bé</h2>
+      </header>
+      <p id="treasure-habit-name" class="flow-caption"></p>
+
+      <button id="treasure-chest-stage" type="button" class="flow-chest" aria-label="Chạm vào rương kho báu">
+        <img src="./assets/adventure-chest.webp" width="462" height="480" alt="" />
+      </button>
+
+      <section class="reward-plaque flow-reward-card">
+        <h3 id="treasure-reward-text"></h3>
+        <p id="treasure-banner-desc"></p>
+        <p class="flow-reward-days"><strong id="treasure-days-stat">0/0</strong> ngày hoàn thành</p>
+      </section>
+
     </div>
   </div>
 
   <!-- SCREEN 3: HÀNH TRÌNH KHO BÁU (Full-Height GPU-Composited Fixed BG for Smooth Scroll!) -->
   <div id="trophy-detail-modal" class="hidden fixed inset-0 z-50 flex justify-center overflow-y-auto scroll-smooth-container bg-light-background">
-    <div class="fixed inset-0 pointer-events-none z-0 bg-cover bg-center modal-fixed-bg" style="background-image: url('./assets/bg-sky.webp');" aria-hidden="true"></div>
+    <div class="kid-landscape" aria-hidden="true"></div>
     <div class="relative z-10 w-full max-w-[580px] min-h-full flex flex-col justify-between">
       <div class="relative z-10 flex flex-col gap-4 px-page-margin py-gutter-lg pb-6">
         <!-- Contextual Task Flow Header (Transparent Back Button) -->
-        <header class="flex items-start justify-between gap-2">
+        <header class="journey-header flex items-start justify-between gap-2">
           <button
             id="close-trophy-detail-btn"
             type="button"
             aria-label="Quay lại"
-            class="flex-shrink-0 inline-flex items-center justify-center w-11 h-11 bg-transparent hover:scale-105 transition-transform"
+            class="plain-control"
           >
             <span class="ui-sprite ui-back w-10 h-10 drop-shadow-md" aria-hidden="true"></span>
           </button>
 
           <div class="flex-1 flex flex-col items-center text-center gap-1.5 min-w-0">
-            <h2 id="trophy-detail-title" class="font-display text-[24px] sm:text-display-lg-mobile text-light-on-secondary title-3d-blue leading-tight bg-light-secondary/85 px-4 py-1 rounded-full shadow-md max-w-full truncate"></h2>
-            <div class="inline-flex items-center px-3.5 py-1 rounded-full bg-wood-brown text-light-on-primary border-2 border-star-gold shadow-md">
-              <span id="trophy-detail-subtitle" class="font-label text-sm font-extrabold"></span>
-            </div>
+            <h2 id="trophy-detail-title" class="journey-title">
+              <span id="trophy-detail-name"></span>
+              <span id="trophy-detail-icon" aria-hidden="true"></span>
+            </h2>
+            <p id="trophy-detail-early" class="hidden flow-caption"></p>
           </div>
-
-          <div id="trophy-detail-icon" class="flex-shrink-0 w-12 h-12 rounded-xl overflow-hidden border-2 border-light-surface-bright shadow-md bg-light-surface-bright flex items-center justify-center"></div>
         </header>
 
         <!-- Dynamic Superhero Starting Banner + Vertical Golden Path + Destination -->
@@ -896,8 +588,8 @@
       <h3 class="font-headline text-headline-md text-light-on-surface">Khu vực của Ba Mẹ</h3>
       <p class="font-body text-body-sm text-light-on-surface-variant mt-1 mb-4">Giải phép tính để vào:</p>
 
-      <div class="rounded-lg bg-treasure-purple-dark py-3.5 px-4 shadow-md mb-4 border-2 border-star-gold">
-        <p id="gate-math-question" class="font-display text-headline-lg text-white tracking-wider tabular-nums"></p>
+      <div class="gate-math-panel">
+        <p id="gate-math-question" class="counter-pill gate-math-pill font-display text-headline-lg tracking-wider tabular-nums"></p>
       </div>
 
       <input
@@ -913,30 +605,28 @@
 
       <footer class="grid grid-cols-2 gap-gutter-sm mt-5">
         <button id="gate-cancel-btn" type="button" class="btn-3d py-3 rounded-full bg-light-surface-container text-light-on-surface font-label text-label-md border border-light-outline-variant">
-          Hủy
+          <span class="ui-sprite ui-cross w-5 h-5" aria-hidden="true"></span>
+              <span>Hủy</span>
         </button>
         <button id="gate-submit-btn" type="button" class="btn-3d btn-3d-purple py-3 rounded-full bg-treasure-purple-dark text-white font-label text-label-md">
-          Xác nhận
+          <span class="ui-sprite ui-check w-5 h-5" aria-hidden="true"></span>
+              <span>Xác nhận</span>
         </button>
       </footer>
     </section>
   </div>
 
-  <!-- ADD / EDIT HABIT SHEET -->
-  <div id="habit-form-modal" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-[2px] flex items-end sm:items-center justify-center sm:p-4">
-    <section
-      role="dialog"
-      aria-modal="true"
-      class="animate-slide-up w-full sm:max-w-[500px] max-h-[92vh] overflow-y-auto bg-light-surface rounded-t-xl sm:rounded-xl border-2 border-star-gold shadow-2xl flex flex-col"
-    >
-      <div class="bg-treasure-purple-dark px-5 py-4 flex items-center justify-between text-white">
-        <h3 id="habit-form-title" class="font-headline text-xl">Thêm nhiệm vụ mới</h3>
-        <button id="close-habit-form-btn" type="button" aria-label="Đóng" class="btn-3d w-9 h-9 bg-transparent flex items-center justify-center">
-          <span class="ui-sprite ui-cross w-7 h-7 drop-shadow" aria-hidden="true"></span>
+  <!-- Full-screen add and edit mission form -->
+  <div id="habit-form-modal" class="hidden adventure-flow" role="dialog" aria-modal="true" aria-labelledby="habit-form-title">
+    <div class="kid-landscape" aria-hidden="true"></div>
+    <div class="flow-layout habit-form-layout">
+      <header class="flow-header">
+        <button id="close-habit-form-btn" type="button" class="plain-control" aria-label="Quay lại">
+          <span class="ui-sprite ui-back w-8 h-8" aria-hidden="true"></span>
         </button>
-      </div>
-
-      <form id="habit-form" class="p-5 flex flex-col gap-4">
+        <h2 id="habit-form-title" class="flow-title">Thêm nhiệm vụ mới</h2>
+      </header>
+      <form id="habit-form" class="habit-form-card">
         <input type="hidden" id="habit-id-input" />
 
         <div>
@@ -974,8 +664,8 @@
           />
         </div>
 
-        <div class="flex items-center justify-between gap-3 bg-light-secondary-container/60 rounded-lg px-4 py-3 border border-light-outline-variant">
-          <span class="inline-flex items-center gap-2 font-label text-label-md text-light-on-surface">
+        <div class="habit-form-switch-row">
+          <span id="habit-photo-label" class="inline-flex items-center gap-2 font-label text-label-md text-light-on-surface">
             <span class="ui-sprite ui-camera w-5 h-5" aria-hidden="true"></span>
             <span>Bắt buộc chụp ảnh bằng chứng</span>
           </span>
@@ -983,6 +673,7 @@
             id="habit-require-photo-switch"
             type="button"
             role="switch"
+            aria-labelledby="habit-photo-label"
             aria-checked="true"
             class="w-12 h-7 rounded-full bg-quest-green p-1 flex items-center justify-end shrink-0 transition-colors"
           >
@@ -990,15 +681,15 @@
           </button>
         </div>
 
-        <button
-          type="submit"
-          class="w-full py-3.5 rounded-full bg-quest-green text-light-on-tertiary btn-3d-green font-label text-label-lg inline-flex items-center justify-center gap-2"
-        >
+      </form>
+
+      <footer class="flow-actions">
+        <button type="submit" form="habit-form">
           <span class="ui-sprite ui-save w-6 h-6" aria-hidden="true"></span>
           <span>Lưu nhiệm vụ</span>
         </button>
-      </form>
-    </section>
+      </footer>
+    </div>
   </div>
 
   <!-- DELETE CONFIRMATION MODAL -->
@@ -1021,55 +712,13 @@
 
       <footer class="grid grid-cols-2 gap-gutter-sm mt-2">
         <button id="delete-cancel-btn" type="button" class="btn-3d py-3 rounded-full bg-light-surface-container text-light-on-surface font-label text-label-md border border-light-outline-variant">
-          Hủy
+          <span class="ui-sprite ui-back w-5 h-5" aria-hidden="true"></span>
+              <span>Hủy</span>
         </button>
         <button id="delete-confirm-btn" type="button" class="btn-3d btn-3d-red py-3 rounded-full bg-light-error text-white font-label text-label-md">
           Xóa ngay
         </button>
       </footer>
-    </section>
-  </div>
-
-  <!-- iOS SAFARI ADD TO HOME SCREEN GUIDE MODAL -->
-  <div id="ios-install-modal" class="hidden fixed inset-0 z-[70] bg-black/60 backdrop-blur-sm flex items-center justify-center p-5">
-    <section
-      role="dialog"
-      aria-modal="true"
-      class="animate-pop-in relative w-full max-w-[360px] bg-light-surface rounded-2xl border-2 border-sky-blue px-5 py-6 shadow-2xl text-center"
-    >
-      <button
-        id="close-ios-install-btn"
-        type="button"
-        aria-label="Đóng"
-        class="btn-3d absolute top-3 right-3 w-8 h-8 bg-transparent flex items-center justify-center"
-      >
-        <span class="ui-sprite ui-cross w-6 h-6" aria-hidden="true"></span>
-      </button>
-
-      <img src="./assets/icon-192.png" alt="Bé Chăm Ngoan" class="w-16 h-16 rounded-2xl border-2 border-star-gold shadow-md mx-auto mb-3" />
-      <h3 class="font-headline text-xl text-light-on-surface">Lưu ra màn hình chính</h3>
-      <p class="font-body text-sm text-light-on-surface-variant mt-1 mb-4">
-        Trên iPhone / iPad (Safari), chỉ cần 2 bước siêu nhanh:
-      </p>
-
-      <ol class="text-left flex flex-col gap-2.5 bg-light-surface-container rounded-xl p-3.5 border border-light-outline-variant font-body text-sm font-bold text-light-on-surface">
-        <li class="flex items-start gap-2.5">
-          <span class="w-6 h-6 rounded-full bg-sky-blue text-white font-label text-xs font-extrabold flex items-center justify-center shrink-0">1</span>
-          <span>Bấm biểu tượng <strong>Chia sẻ (Share)</strong> ở thanh dưới cùng của Safari.</span>
-        </li>
-        <li class="flex items-start gap-2.5">
-          <span class="w-6 h-6 rounded-full bg-quest-green text-white font-label text-xs font-extrabold flex items-center justify-center shrink-0">2</span>
-          <span>Cuộn xuống và chọn <strong>"Thêm vào MH chính" (Add to Home Screen)</strong> → bấm <strong>Thêm</strong>.</span>
-        </li>
-      </ol>
-
-      <button
-        id="ios-install-done-btn"
-        type="button"
-        class="mt-4 w-full py-2.5 rounded-full bg-quest-green text-white btn-3d-green font-label text-sm font-extrabold"
-      >
-        Đã hiểu!
-      </button>
     </section>
   </div>
 
